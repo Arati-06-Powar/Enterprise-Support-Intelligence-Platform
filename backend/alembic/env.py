@@ -46,6 +46,7 @@ def run_migrations_online() -> None:
         section,
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
+        connect_args={"connect_timeout": 3},
     )
 
     with connectable.connect() as connection:

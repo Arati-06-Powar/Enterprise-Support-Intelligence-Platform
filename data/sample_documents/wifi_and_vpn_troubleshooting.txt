@@ -1,0 +1,25 @@
+# Corporate Wi-Fi and VPN Troubleshooting Runbook
+Department: IT | Access Level: public
+
+# Corporate Wi-Fi Onboarding (CorpNet-Secure)
+
+SYNTHETIC POLICY DOCUMENT FOR DEMO AND TESTING ONLY. Corporate offices broadcast two wireless networks: CorpNet-Secure for managed laptops using 802.1X EAP-TLS certificates and CorpNet-Guest for personal mobile devices and visitors.
+
+Before troubleshooting Wi-Fi drops, confirm your laptop shows the CorpNet-Secure SSID rather than CorpNet-Guest. Managed laptops attempting to use CorpNet-Guest cannot reach internal Git repositories, ticket queues, or intranet wikis.
+
+## Resolving 802.1X Certificate and Roaming Errors
+
+If CorpNet-Secure prompts repeatedly for a username and password, your device client certificate may be expired or missing from the local keychain. Open the Company Device Agent and click Sync Certificates while connected via Ethernet or mobile hotspot.
+
+On Windows laptops experiencing frequent disconnections between conference rooms, disable aggressive power-saving on the wireless adapter in Device Manager and flush stale network caches using ipconfig /flushdns followed by renewing DHCP.
+
+
+## Enterprise VPN Connection and Split-Tunnel Diagnostics
+
+Remote employees must connect to the CorpVPN gateway closest to their region before opening staging databases, CI runners, or internal admin tools. Split tunneling routes corporate 10.x subnets through the encrypted tunnel while keeping video calls on the local broadband link.
+
+If VPN authentication hangs at Waiting for MFA, verify your system clock matches network time within 30 seconds because TOTP tokens fail on skewed clocks. Also check whether captive portals at hotels or airports are intercepting TLS traffic.
+
+## Escalating Persistent Network Incidents
+
+When self-service checks fail, attach the VPN diagnostic bundle, output of nslookup internal.example.com, approximate timestamps, and office floor or ISP name to a new IT network ticket so Level 2 engineers can inspect RADIUS logs.

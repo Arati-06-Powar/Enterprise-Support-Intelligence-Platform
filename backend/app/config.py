@@ -14,7 +14,23 @@ class Settings(BaseSettings):
     database_url: str = (
         "postgresql+psycopg://support_user:support_pass@localhost:5432/enterprise_support"
     )
+    embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     embedding_dimension: int = 384
+    embedding_batch_size: int = 32
+
+    # LLM configuration
+    llm_provider: str = "groq"
+    llm_model: str = "llama-3.1-8b-instant"
+    groq_api_key: str = ""
+    llm_timeout_seconds: float = 30.0
+    llm_max_retries: int = 2
+    llm_temperature: float = 0.1
+
+    # RAG configuration
+    rag_top_k: int = 5
+    rag_min_score: float = 0.25
+    rag_history_turns: int = 4
+
     jwt_secret_key: str = "replace-with-a-strong-random-secret"
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 60
