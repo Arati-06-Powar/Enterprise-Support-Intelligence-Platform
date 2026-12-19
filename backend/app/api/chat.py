@@ -39,6 +39,7 @@ class ChatResponse(BaseModel):
     message_id: uuid.UUID
     answer: str
     abstained: bool
+    retrieval_mode: str
     citations: list[CitationItem]
     rewritten_query: str | None = None
     usage: TokenUsage

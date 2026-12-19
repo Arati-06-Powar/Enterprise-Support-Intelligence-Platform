@@ -1,6 +1,8 @@
 """Application configuration loaded from environment variables."""
 
 from functools import lru_cache
+from typing import Literal
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -18,6 +20,16 @@ class Settings(BaseSettings):
     embedding_dimension: int = 384
     embedding_batch_size: int = 32
 
+    # Retrieval & reranking configuration
+    retrieval_mode: Literal["vector", "keyword", "hybrid", "hybrid_rerank"] = (
+        "hybrid_rerank"
+    )
+    rrf_k: int = 60
+    hybrid_candidate_k: int = 20
+    reranker_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    rerank_top_n: int = 20
+    rerank_min_score: float = -4.0
+
     # LLM configuration
     llm_provider: str = "groq"
     llm_model: str = "llama-3.1-8b-instant"
@@ -29,6 +41,7 @@ class Settings(BaseSettings):
     # RAG configuration
     rag_top_k: int = 5
     rag_min_score: float = 0.25
+    keyword_min_score: float = 0.001
     rag_history_turns: int = 4
 
     jwt_secret_key: str = "replace-with-a-strong-random-secret"

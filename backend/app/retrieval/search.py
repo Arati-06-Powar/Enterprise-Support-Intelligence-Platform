@@ -2,7 +2,7 @@
 
 import time
 import uuid
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel
 from sqlalchemy import func, select
@@ -12,9 +12,11 @@ from app.database.models import Document, DocumentChunk, RetrievalLog
 from app.retrieval.embeddings import encode_query
 from app.security.dependencies import UserRole
 
+RetrievalMode = Literal["vector", "keyword", "hybrid", "hybrid_rerank"]
+
 
 class SearchResult(BaseModel):
-    """Shared retrieval result returned by vector_search and keyword_search."""
+    """Shared retrieval result returned across vector, keyword, hybrid, and reranked search."""
 
     chunk_id: uuid.UUID
     document_id: uuid.UUID
@@ -23,11 +25,17 @@ class SearchResult(BaseModel):
     page_no: int | None
     score: float
     rank: int
-    source: Literal["vector", "keyword"]
+    source: RetrievalMode
     heading: str | None = None
     department: str
     access_level: str
     content: str
+    vector_rank: int | None = None
+    vector_score: float | None = None
+    keyword_rank: int | None = None
+    keyword_score: float | None = None
+    rrf_score: float | None = None
+    rerank_score: float | None = None
 
 
 def allowed_access_levels_for_role(role: str) -> tuple[str, ...]:
@@ -41,12 +49,29 @@ def allowed_access_levels_for_role(role: str) -> tuple[str, ...]:
     return ("public",)
 
 
+def build_retrieval_metadata(results: list[SearchResult]) -> dict[str, Any]:
+    """Extract per-source ranks and scores for JSONB retrieval_logs telemetry."""
+    per_source: dict[str, dict[str, Any]] = {}
+    for item in results:
+        per_source[str(item.chunk_id)] = {
+            "rank": item.rank,
+            "score": item.score,
+            "vector_rank": item.vector_rank,
+            "vector_score": item.vector_score,
+            "keyword_rank": item.keyword_rank,
+            "keyword_score": item.keyword_score,
+            "rrf_score": item.rrf_score,
+            "rerank_score": item.rerank_score,
+        }
+    return {"result_count": len(results), "per_source": per_source}
+
+
 def _log_retrieval(
     db: Session,
     *,
     user_id: uuid.UUID | None,
     query: str,
-    mode: Literal["vector", "keyword"],
+    mode: RetrievalMode,
     results: list[SearchResult],
     latency_ms: float,
 ) -> None:
@@ -60,7 +85,7 @@ def _log_retrieval(
             scores={str(item.chunk_id): item.score for item in results},
             latency_ms=round(latency_ms, 2),
             unauthorized_attempts=0,
-            metadata_={"result_count": len(results)},
+            metadata_=build_retrieval_metadata(results),
         )
     )
     db.commit()
@@ -95,23 +120,27 @@ def vector_search(
         stmt = stmt.where(Document.department == department.strip().lower())
 
     rows = db.execute(stmt.order_by(distance_expr.asc()).limit(top_k)).all()
-    results = [
-        SearchResult(
-            chunk_id=chunk.id,
-            document_id=doc.id,
-            title=doc.title or doc.filename,
-            filename=doc.filename,
-            page_no=chunk.page_number,
-            score=round(max(0.0, 1.0 - float(distance)), 6),
-            rank=idx,
-            source="vector",
-            heading=chunk.heading,
-            department=doc.department,
-            access_level=doc.access_level,
-            content=chunk.content,
+    results = []
+    for idx, (chunk, doc, distance) in enumerate(rows, start=1):
+        cos_score = round(max(0.0, 1.0 - float(distance)), 6)
+        results.append(
+            SearchResult(
+                chunk_id=chunk.id,
+                document_id=doc.id,
+                title=doc.title or doc.filename,
+                filename=doc.filename,
+                page_no=chunk.page_number,
+                score=cos_score,
+                rank=idx,
+                source="vector",
+                heading=chunk.heading,
+                department=doc.department,
+                access_level=doc.access_level,
+                content=chunk.content,
+                vector_rank=idx,
+                vector_score=cos_score,
+            )
         )
-        for idx, (chunk, doc, distance) in enumerate(rows, start=1)
-    ]
 
     if log_to_db:
         elapsed_ms = (time.perf_counter() - start) * 1000.0
@@ -160,23 +189,27 @@ def keyword_search(
         stmt = stmt.where(Document.department == department.strip().lower())
 
     rows = db.execute(stmt.order_by(rank_expr.desc()).limit(top_k)).all()
-    results = [
-        SearchResult(
-            chunk_id=chunk.id,
-            document_id=doc.id,
-            title=doc.title or doc.filename,
-            filename=doc.filename,
-            page_no=chunk.page_number,
-            score=round(float(fts_score), 6),
-            rank=idx,
-            source="keyword",
-            heading=chunk.heading,
-            department=doc.department,
-            access_level=doc.access_level,
-            content=chunk.content,
+    results = []
+    for idx, (chunk, doc, fts_score) in enumerate(rows, start=1):
+        kw_score = round(float(fts_score), 6)
+        results.append(
+            SearchResult(
+                chunk_id=chunk.id,
+                document_id=doc.id,
+                title=doc.title or doc.filename,
+                filename=doc.filename,
+                page_no=chunk.page_number,
+                score=kw_score,
+                rank=idx,
+                source="keyword",
+                heading=chunk.heading,
+                department=doc.department,
+                access_level=doc.access_level,
+                content=chunk.content,
+                keyword_rank=idx,
+                keyword_score=kw_score,
+            )
         )
-        for idx, (chunk, doc, fts_score) in enumerate(rows, start=1)
-    ]
 
     if log_to_db:
         elapsed_ms = (time.perf_counter() - start) * 1000.0

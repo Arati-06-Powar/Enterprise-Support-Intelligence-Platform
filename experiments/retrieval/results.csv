@@ -1,0 +1,5 @@
+mode,num_queries,recall_at_1,recall_at_3,recall_at_5,mrr,mean_latency_ms
+vector,32,0.9062,1.0,1.0,0.9531,27.78
+keyword,32,0.5312,0.5312,0.5312,0.5312,2.46
+hybrid,32,0.9062,1.0,1.0,0.9531,22.19
+hybrid_rerank,32,1.0,1.0,1.0,1.0,420.29

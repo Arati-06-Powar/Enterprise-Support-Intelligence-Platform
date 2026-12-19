@@ -77,13 +77,30 @@ def _ingest_all_samples(db, sample_dir: Path) -> None:
         )
 
 
+class _FakeCrossEncoder:
+    """Fast deterministic cross-encoder mock scoring exact query-word overlap."""
+
+    def predict(self, pairs: list[tuple[str, str]]) -> list[float]:
+        scores: list[float] = []
+        for query, doc in pairs:
+            q_words = {w.strip(".,!?;:") for w in query.lower().split() if len(w) > 2}
+            d_words = {w.strip(".,!?;:") for w in doc.lower().split() if len(w) > 2}
+            overlap = len(q_words & d_words)
+            scores.append(float(overlap))
+        return scores
+
+
 @pytest.fixture()
 def rag_db(monkeypatch):
-    """Provide migrated + seeded DB with fast deterministic embeddings and clean teardown."""
+    """Provide migrated + seeded DB with fast deterministic embeddings/reranker and clean teardown."""
     monkeypatch.setattr(indexer_module, "encode_texts", _fake_hash_encode)
     monkeypatch.setattr(
         "app.retrieval.search.encode_query",
         lambda query: _fake_hash_encode([query])[0],
+    )
+    monkeypatch.setattr(
+        "app.retrieval.reranker.get_reranker_model",
+        lambda _model_name=None: _FakeCrossEncoder(),
     )
     command.upgrade(_alembic_config(), "head")
     engine = get_engine(get_settings().database_url)

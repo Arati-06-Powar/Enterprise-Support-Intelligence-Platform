@@ -1,5 +1,6 @@
-"""Basic RAG orchestration service using ACL-filtered vector search and memory."""
+"""RAG orchestration service using configurable retrieval, memory, and mode-aware abstention."""
 
+import math
 import re
 import time
 import uuid
@@ -12,7 +13,8 @@ from app.config import Settings
 from app.database.models import Conversation, Message, RetrievalLog, User
 from app.llm.base import BaseLLM, ChatMessage, TokenUsage
 from app.rag.prompts import ABSTAIN_MESSAGE, build_rag_messages
-from app.retrieval.search import SearchResult, vector_search
+from app.retrieval.hybrid import retrieve
+from app.retrieval.search import RetrievalMode, SearchResult, build_retrieval_metadata
 
 _FOLLOWUP_PATTERN = re.compile(
     r"\b(it|its|that|this|they|them|those|same|above|previous|more)\b",
@@ -48,6 +50,7 @@ class RagChatResult(BaseModel):
     message_id: uuid.UUID
     answer: str
     abstained: bool
+    retrieval_mode: RetrievalMode
     citations: list[CitationItem]
     rewritten_query: str | None
     usage: TokenUsage
@@ -65,6 +68,61 @@ def rewrite_followup_query(question: str, history: list[ChatMessage]) -> str | N
     if is_short or has_pronoun_ref:
         return f"{prior_user_turns[-1]} {stripped}"
     return None
+
+
+def should_abstain(
+    results: list[SearchResult],
+    *,
+    mode: RetrievalMode,
+    settings: Settings,
+) -> tuple[bool, float]:
+    """Decide abstention and normalized confidence using mode-appropriate score semantics.
+
+    RRF scores (~0.01-0.03) are rank-based, not cosine similarities, so we evaluate
+    abstention using the underlying vector cosine similarity, FTS match rank, and/or
+    cross-encoder reranker logit rather than comparing RRF against rag_min_score.
+    """
+    if not results:
+        return True, 0.0
+
+    best_vector = max(
+        (item.vector_score for item in results if item.vector_score is not None),
+        default=0.0,
+    )
+    best_keyword = max(
+        (item.keyword_score for item in results if item.keyword_score is not None),
+        default=0.0,
+    )
+
+    if mode == "vector":
+        score = results[0].score
+        return score < settings.rag_min_score, score
+
+    if mode == "keyword":
+        score = results[0].score
+        return score < settings.keyword_min_score, min(1.0, score)
+
+    if mode == "hybrid":
+        has_semantic_match = best_vector >= settings.rag_min_score
+        has_lexical_match = best_keyword >= settings.keyword_min_score
+        confidence = best_vector if best_vector > 0.0 else min(1.0, best_keyword)
+        return not (has_semantic_match or has_lexical_match), confidence
+
+    # hybrid_rerank: check cross-encoder logit AND underlying semantic/lexical signal
+    top_rerank = results[0].rerank_score
+    if top_rerank is not None:
+        # Clamp extreme logits before sigmoid to avoid math.exp overflow.
+        clamped = max(-20.0, min(20.0, top_rerank))
+        confidence = round(1.0 / (1.0 + math.exp(-clamped)), 6)
+        rerank_failed = top_rerank < settings.rerank_min_score
+    else:
+        confidence = best_vector
+        rerank_failed = False
+
+    has_underlying_match = (
+        best_vector >= settings.rag_min_score or best_keyword >= settings.keyword_min_score
+    )
+    return rerank_failed or (not has_underlying_match), confidence
 
 
 def _select_citations(answer: str, results: list[SearchResult]) -> list[CitationItem]:
@@ -104,7 +162,7 @@ def _load_or_create_conversation(
         conversation = Conversation(
             user_id=user.id,
             title=first_question.strip()[:80],
-            metadata_={"phase": "basic_rag"},
+            metadata_={"phase": "rag"},
         )
         db.add(conversation)
         db.flush()
@@ -152,8 +210,9 @@ def run_basic_rag_chat(
     settings: Settings,
     conversation_id: uuid.UUID | None = None,
 ) -> RagChatResult:
-    """Execute ACL-filtered vector RAG with conversation memory and abstention."""
+    """Execute ACL-filtered RAG with configurable retrieval mode, memory, and abstention."""
     cleaned_question = question.strip()
+    mode: RetrievalMode = settings.retrieval_mode
     conversation = _load_or_create_conversation(
         db,
         user=user,
@@ -180,19 +239,21 @@ def run_basic_rag_chat(
     retrieval_query = rewritten_query or cleaned_question
 
     start = time.perf_counter()
-    results = vector_search(
+    results = retrieve(
         db,
         query=retrieval_query,
         user_role=user.role,
+        mode=mode,
         user_id=user.id,
         top_k=settings.rag_top_k,
+        settings=settings,
         log_to_db=False,
     )
     latency_ms = (time.perf_counter() - start) * 1000.0
 
-    best_score = results[0].score if results else 0.0
-    if not results or best_score < settings.rag_min_score:
-        # Abstain directly without calling the LLM when no sufficiently relevant chunk exists.
+    abstain_flag, confidence = should_abstain(results, mode=mode, settings=settings)
+    if abstain_flag:
+        # Abstain directly without calling the LLM when retrieval confidence is insufficient.
         answer = ABSTAIN_MESSAGE
         abstained = True
         citations: list[CitationItem] = []
@@ -221,15 +282,21 @@ def run_basic_rag_chat(
         role="assistant",
         content=answer,
         citations=[c.model_dump(mode="json") for c in citations],
-        confidence=best_score,
+        confidence=confidence,
         metadata_={
             "abstained": abstained,
+            "retrieval_mode": mode,
             "model": model_name,
             "usage": usage.model_dump(),
         },
     )
     db.add(assistant_msg)
     db.flush()
+
+    log_meta = build_retrieval_metadata(results)
+    log_meta["abstained"] = abstained
+    log_meta["rag_min_score"] = settings.rag_min_score
+    log_meta["rerank_min_score"] = settings.rerank_min_score
 
     db.add(
         RetrievalLog(
@@ -238,16 +305,12 @@ def run_basic_rag_chat(
             message_id=assistant_msg.id,
             query=cleaned_question,
             rewritten_query=rewritten_query,
-            retrieval_mode="vector",
+            retrieval_mode=mode,
             retrieved_chunk_ids=[str(item.chunk_id) for item in results],
             scores={str(item.chunk_id): item.score for item in results},
             latency_ms=round(latency_ms, 2),
             unauthorized_attempts=0,
-            metadata_={
-                "result_count": len(results),
-                "abstained": abstained,
-                "min_score_threshold": settings.rag_min_score,
-            },
+            metadata_=log_meta,
         )
     )
     db.commit()
@@ -257,6 +320,7 @@ def run_basic_rag_chat(
         message_id=assistant_msg.id,
         answer=answer,
         abstained=abstained,
+        retrieval_mode=mode,
         citations=citations,
         rewritten_query=rewritten_query,
         usage=usage,

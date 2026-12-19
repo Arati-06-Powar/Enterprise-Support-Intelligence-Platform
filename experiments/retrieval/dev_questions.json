@@ -1,0 +1,258 @@
+[
+  {
+    "id": "dev-01",
+    "query": "802.1X EAP-TLS CorpNet-Secure",
+    "query_type": "exact",
+    "user_role": "employee",
+    "expected_filename": "wifi_and_vpn_troubleshooting.txt",
+    "expected_substrings": ["802.1X", "CorpNet-Secure"]
+  },
+  {
+    "id": "dev-02",
+    "query": "ipconfig /flushdns DHCP",
+    "query_type": "exact",
+    "user_role": "employee",
+    "expected_filename": "wifi_and_vpn_troubleshooting.txt",
+    "expected_substrings": ["ipconfig /flushdns"]
+  },
+  {
+    "id": "dev-03",
+    "query": "nslookup internal.example.com RADIUS logs",
+    "query_type": "exact",
+    "user_role": "employee",
+    "expected_filename": "wifi_and_vpn_troubleshooting.txt",
+    "expected_substrings": ["nslookup internal.example.com", "RADIUS"]
+  },
+  {
+    "id": "dev-04",
+    "query": "FIDO2 identity.example.com",
+    "query_type": "exact",
+    "user_role": "employee",
+    "expected_filename": "it_password_and_mfa_policy.pdf",
+    "expected_substrings": ["FIDO2", "identity.example.com"]
+  },
+  {
+    "id": "dev-05",
+    "query": "previous 12 credentials 14 characters",
+    "query_type": "exact",
+    "user_role": "employee",
+    "expected_filename": "it_password_and_mfa_policy.pdf",
+    "expected_substrings": ["14 characters", "12 credentials"]
+  },
+  {
+    "id": "dev-06",
+    "query": "SIM-swap SMS text codes disabled",
+    "query_type": "exact",
+    "user_role": "employee",
+    "expected_filename": "it_password_and_mfa_policy.pdf",
+    "expected_substrings": ["SIM-swap"]
+  },
+  {
+    "id": "dev-07",
+    "query": "10 single-use recovery codes 48 hours",
+    "query_type": "exact",
+    "user_role": "employee",
+    "expected_filename": "it_password_and_mfa_policy.pdf",
+    "expected_substrings": ["10 single-use recovery codes", "48 hours"]
+  },
+  {
+    "id": "dev-08",
+    "query": "CorpNet-Guest intranet wikis",
+    "query_type": "exact",
+    "user_role": "employee",
+    "expected_filename": "wifi_and_vpn_troubleshooting.txt",
+    "expected_substrings": ["CorpNet-Guest"]
+  },
+  {
+    "id": "dev-09",
+    "query": "CorpVPN 10.x subnets split tunneling",
+    "query_type": "exact",
+    "user_role": "employee",
+    "expected_filename": "wifi_and_vpn_troubleshooting.txt",
+    "expected_substrings": ["CorpVPN", "10.x"]
+  },
+  {
+    "id": "dev-10",
+    "query": "Sync Certificates Company Device Agent",
+    "query_type": "exact",
+    "user_role": "employee",
+    "expected_filename": "wifi_and_vpn_troubleshooting.txt",
+    "expected_substrings": ["Sync Certificates", "Company Device Agent"]
+  },
+  {
+    "id": "dev-11",
+    "query": "600 USD ergonomic chair Expense Portal 45 days",
+    "query_type": "exact",
+    "user_role": "employee",
+    "expected_filename": "remote_work_and_wfh_policy.docx",
+    "expected_substrings": ["600 USD", "45 days"]
+  },
+  {
+    "id": "dev-12",
+    "query": "10:00 AM to 4:00 PM core collaboration hours",
+    "query_type": "exact",
+    "user_role": "employee",
+    "expected_filename": "remote_work_and_wfh_policy.docx",
+    "expected_substrings": ["10:00 AM to 4:00 PM"]
+  },
+  {
+    "id": "dev-13",
+    "query": "15 business days HR mobility request 14 days",
+    "query_type": "exact",
+    "user_role": "employee",
+    "expected_filename": "remote_work_and_wfh_policy.docx",
+    "expected_substrings": ["15 business days", "14"]
+  },
+  {
+    "id": "dev-14",
+    "query": "30-day onboarding three days per week",
+    "query_type": "exact",
+    "user_role": "employee",
+    "expected_filename": "remote_work_and_wfh_policy.docx",
+    "expected_substrings": ["30-day onboarding", "three days"]
+  },
+  {
+    "id": "dev-15",
+    "query": "April review cycle 3 percent and 12 percent",
+    "query_type": "exact",
+    "user_role": "hr",
+    "expected_filename": "hr_compensation_and_disciplinary_guidelines.pdf",
+    "expected_substrings": ["April review cycle", "12 percent"]
+  },
+  {
+    "id": "dev-16",
+    "query": "45-day Performance Improvement Plan HR Business Partner",
+    "query_type": "exact",
+    "user_role": "hr",
+    "expected_filename": "hr_compensation_and_disciplinary_guidelines.pdf",
+    "expected_substrings": ["Performance Improvement Plan", "HR Business Partner"]
+  },
+  {
+    "id": "dev-17",
+    "query": "What happens if someone types the wrong password five times in a row?",
+    "query_type": "paraphrased",
+    "user_role": "employee",
+    "expected_filename": "it_password_and_mfa_policy.pdf",
+    "expected_substrings": ["15 minutes", "5 consecutive"]
+  },
+  {
+    "id": "dev-18",
+    "query": "How do I recover my login if I lost both my phone and backup codes?",
+    "query_type": "paraphrased",
+    "user_role": "employee",
+    "expected_filename": "it_password_and_mfa_policy.pdf",
+    "expected_substrings": ["identity ticket", "human approval"]
+  },
+  {
+    "id": "dev-19",
+    "query": "Are text messages allowed for two-factor verification on cloud production portals?",
+    "query_type": "paraphrased",
+    "user_role": "employee",
+    "expected_filename": "it_password_and_mfa_policy.pdf",
+    "expected_substrings": ["SMS text", "disabled"]
+  },
+  {
+    "id": "dev-20",
+    "query": "How long should my corporate login secret be and can I reuse old ones?",
+    "query_type": "paraphrased",
+    "user_role": "employee",
+    "expected_filename": "it_password_and_mfa_policy.pdf",
+    "expected_substrings": ["14 characters", "previous 12"]
+  },
+  {
+    "id": "dev-21",
+    "query": "Do IT administrators use their regular email login for privileged server access?",
+    "query_type": "paraphrased",
+    "user_role": "employee",
+    "expected_filename": "it_password_and_mfa_policy.pdf",
+    "expected_substrings": ["separate from daily email", "just-in-time"]
+  },
+  {
+    "id": "dev-22",
+    "query": "Why does my office wireless keep asking for username and password repeatedly?",
+    "query_type": "paraphrased",
+    "user_role": "employee",
+    "expected_filename": "wifi_and_vpn_troubleshooting.txt",
+    "expected_substrings": ["certificate", "Sync Certificates"]
+  },
+  {
+    "id": "dev-23",
+    "query": "My laptop Wi-Fi keeps dropping while walking between conference rooms on Windows",
+    "query_type": "paraphrased",
+    "user_role": "employee",
+    "expected_filename": "wifi_and_vpn_troubleshooting.txt",
+    "expected_substrings": ["power-saving", "wireless adapter"]
+  },
+  {
+    "id": "dev-24",
+    "query": "Why is my remote tunnel stuck waiting for multi-factor authentication at a hotel?",
+    "query_type": "paraphrased",
+    "user_role": "employee",
+    "expected_filename": "wifi_and_vpn_troubleshooting.txt",
+    "expected_substrings": ["system clock", "captive portals"]
+  },
+  {
+    "id": "dev-25",
+    "query": "Which wireless SSID should managed employee laptops join to reach internal wikis?",
+    "query_type": "paraphrased",
+    "user_role": "employee",
+    "expected_filename": "wifi_and_vpn_troubleshooting.txt",
+    "expected_substrings": ["CorpNet-Secure", "CorpNet-Guest"]
+  },
+  {
+    "id": "dev-26",
+    "query": "What information should I attach when escalating a broken network connection to Level 2?",
+    "query_type": "paraphrased",
+    "user_role": "employee",
+    "expected_filename": "wifi_and_vpn_troubleshooting.txt",
+    "expected_substrings": ["diagnostic bundle", "RADIUS"]
+  },
+  {
+    "id": "dev-27",
+    "query": "How much money can new remote staff spend on a desk chair or monitor?",
+    "query_type": "paraphrased",
+    "user_role": "employee",
+    "expected_filename": "remote_work_and_wfh_policy.docx",
+    "expected_substrings": ["600 USD", "ergonomic chair"]
+  },
+  {
+    "id": "dev-28",
+    "query": "How soon after starting can a new employee begin working from home?",
+    "query_type": "paraphrased",
+    "user_role": "employee",
+    "expected_filename": "remote_work_and_wfh_policy.docx",
+    "expected_substrings": ["30-day onboarding", "three days"]
+  },
+  {
+    "id": "dev-29",
+    "query": "Can I work from another country for two weeks and how early must I request it?",
+    "query_type": "paraphrased",
+    "user_role": "employee",
+    "expected_filename": "remote_work_and_wfh_policy.docx",
+    "expected_substrings": ["15 business days", "14"]
+  },
+  {
+    "id": "dev-30",
+    "query": "What security lock timer and disk settings are mandatory on home laptops?",
+    "query_type": "paraphrased",
+    "user_role": "employee",
+    "expected_filename": "remote_work_and_wfh_policy.docx",
+    "expected_substrings": ["full-disk encryption", "5 minutes"]
+  },
+  {
+    "id": "dev-31",
+    "query": "Who must approve an out-of-band retention pay grant outside normal salary ranges?",
+    "query_type": "paraphrased",
+    "user_role": "hr",
+    "expected_filename": "hr_compensation_and_disciplinary_guidelines.pdf",
+    "expected_substrings": ["VP People and Finance"]
+  },
+  {
+    "id": "dev-32",
+    "query": "Who signs off on immediate suspension for a severe security policy violation?",
+    "query_type": "paraphrased",
+    "user_role": "hr",
+    "expected_filename": "hr_compensation_and_disciplinary_guidelines.pdf",
+    "expected_substrings": ["HR Lead and Legal Counsel"]
+  }
+]
