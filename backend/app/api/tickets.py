@@ -1,0 +1,156 @@
+"""Support ticket listing, detail, and agent/admin update endpoints."""
+
+import uuid
+from datetime import datetime
+from typing import Any, Literal
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from pydantic import BaseModel, ConfigDict
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.database.models import SupportTicket, TicketEvent, User
+from app.database.session import get_db
+from app.security.dependencies import UserRole, get_current_user, require_roles
+
+router = APIRouter(prefix="/api/tickets", tags=["tickets"])
+
+PRIVILEGED_ROLES = frozenset({str(UserRole.SUPPORT_AGENT), str(UserRole.ADMIN)})
+
+
+class TicketOut(BaseModel):
+    """Serialized support ticket summary."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    user_id: uuid.UUID | None
+    conversation_id: uuid.UUID | None
+    title: str
+    description: str
+    category: str
+    priority: str
+    assigned_team: str | None
+    status: str
+    ml_confidence: float | None
+    needs_human_review: bool
+    metadata_: dict[str, Any]
+    created_at: datetime
+    updated_at: datetime
+
+
+class TicketEventOut(BaseModel):
+    """Serialized ticket lifecycle event."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    ticket_id: uuid.UUID
+    actor_id: uuid.UUID | None
+    event_type: str
+    payload: dict[str, Any]
+    created_at: datetime
+
+
+class TicketDetailOut(BaseModel):
+    """Ticket details with chronological lifecycle events."""
+
+    ticket: TicketOut
+    events: list[TicketEventOut]
+
+
+class TicketPatchRequest(BaseModel):
+    """Fields an agent or admin can update on a ticket."""
+
+    status: Literal["open", "pending_approval", "in_progress", "resolved", "closed"] | None = None
+    priority: Literal["low", "medium", "high", "critical"] | None = None
+    assigned_team: str | None = None
+    comment: str | None = None
+
+
+@router.get("", response_model=list[TicketOut])
+def list_tickets(
+    status_filter: str | None = Query(None, alias="status"),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> list[TicketOut]:
+    """List support tickets (own tickets for employees/HR; all tickets for agents/admins)."""
+    stmt = select(SupportTicket)
+    if current_user.role not in PRIVILEGED_ROLES:
+        stmt = stmt.where(SupportTicket.user_id == current_user.id)
+    if status_filter:
+        stmt = stmt.where(SupportTicket.status == status_filter.strip().lower())
+
+    rows = db.scalars(stmt.order_by(SupportTicket.created_at.desc())).all()
+    return [TicketOut.model_validate(row) for row in rows]
+
+
+@router.get("/{ticket_id}", response_model=TicketDetailOut)
+def get_ticket(
+    ticket_id: uuid.UUID,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> TicketDetailOut:
+    """Fetch a ticket and its events (owner or support_agent/admin only)."""
+    ticket = db.scalar(select(SupportTicket).where(SupportTicket.id == ticket_id))
+    if ticket is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ticket not found")
+
+    if current_user.role not in PRIVILEGED_ROLES and ticket.user_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You do not have permission to view this ticket",
+        )
+
+    events = db.scalars(
+        select(TicketEvent)
+        .where(TicketEvent.ticket_id == ticket.id)
+        .order_by(TicketEvent.created_at.asc())
+    ).all()
+    return TicketDetailOut(
+        ticket=TicketOut.model_validate(ticket),
+        events=[TicketEventOut.model_validate(e) for e in events],
+    )
+
+
+@router.patch("/{ticket_id}", response_model=TicketOut)
+def update_ticket(
+    ticket_id: uuid.UUID,
+    payload: TicketPatchRequest,
+    current_user: User = Depends(require_roles(UserRole.SUPPORT_AGENT, UserRole.ADMIN)),
+    db: Session = Depends(get_db),
+) -> TicketOut:
+    """Update ticket status, priority, or assigned team (support_agent/admin only)."""
+    ticket = db.scalar(select(SupportTicket).where(SupportTicket.id == ticket_id))
+    if ticket is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ticket not found")
+
+    changes: dict[str, Any] = {}
+    if payload.status is not None and payload.status != ticket.status:
+        changes["status"] = {"from": ticket.status, "to": payload.status}
+        ticket.status = payload.status
+    if payload.priority is not None and payload.priority != ticket.priority:
+        changes["priority"] = {"from": ticket.priority, "to": payload.priority}
+        ticket.priority = payload.priority
+    if payload.assigned_team is not None:
+        cleaned_team = payload.assigned_team.strip()
+        if cleaned_team and cleaned_team != ticket.assigned_team:
+            changes["assigned_team"] = {"from": ticket.assigned_team, "to": cleaned_team}
+            ticket.assigned_team = cleaned_team
+    if payload.comment:
+        changes["comment"] = payload.comment.strip()
+
+    if changes:
+        db.add(
+            TicketEvent(
+                ticket_id=ticket.id,
+                actor_id=current_user.id,
+                event_type="updated",
+                payload=changes,
+                metadata_={},
+            )
+        )
+        db.commit()
+        db.refresh(ticket)
+
+    return TicketOut.model_validate(ticket)

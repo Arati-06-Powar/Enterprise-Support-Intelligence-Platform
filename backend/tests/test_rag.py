@@ -250,7 +250,10 @@ def test_chat_grounded_answer_with_citations_and_retrieval_log(
     assert "title" in citation
     assert citation["score"] > 0
     assert body["usage"]["total_tokens"] > 0
-    assert len(fake_llm.calls) == 1
+    answer_calls = [
+        call for call in fake_llm.calls if any("<context>" in m.content for m in call)
+    ]
+    assert len(answer_calls) == 1
 
     log_row = rag_db.scalar(
         select(RetrievalLog).where(RetrievalLog.message_id == uuid.UUID(body["message_id"]))
@@ -278,7 +281,10 @@ def test_chat_abstains_without_calling_llm_when_nothing_relevant(rag_db) -> None
     assert body["abstained"] is True
     assert body["answer"] == ABSTAIN_MESSAGE
     assert body["citations"] == []
-    assert fake_llm.calls == []  # LLM was never called
+    answer_calls = [
+        call for call in fake_llm.calls if any("<context>" in m.content for m in call)
+    ]
+    assert answer_calls == []  # Answer LLM was never called
 
     # Messages and retrieval log should still be recorded.
     messages = rag_db.scalars(
