@@ -14,6 +14,10 @@ class Settings(BaseSettings):
     database_url: str = (
         "postgresql+psycopg://support_user:support_pass@localhost:5432/enterprise_support"
     )
+    embedding_dimension: int = 384
+    jwt_secret_key: str = "replace-with-a-strong-random-secret"
+    jwt_algorithm: str = "HS256"
+    jwt_expire_minutes: int = 60
 
     model_config = SettingsConfigDict(
         env_file=(".env", "../.env"),

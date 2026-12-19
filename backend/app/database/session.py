@@ -1,6 +1,7 @@
-"""Database engine helpers and connectivity verification."""
+"""Database engine helpers, FastAPI session dependency, and health checks."""
 
 import logging
+from collections.abc import Generator
 from dataclasses import dataclass
 from functools import lru_cache
 
@@ -8,6 +9,8 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
+
+from app.config import get_settings
 
 logger = logging.getLogger(__name__)
 
@@ -34,6 +37,18 @@ def get_engine(database_url: str) -> Engine:
 def get_session_factory(engine: Engine) -> sessionmaker[Session]:
     """Build a SQLAlchemy sessionmaker bound to the provided engine."""
     return sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
+
+def get_db() -> Generator[Session, None, None]:
+    """Yield a scoped SQLAlchemy session for FastAPI request handlers."""
+    settings = get_settings()
+    engine = get_engine(settings.database_url)
+    session_local = get_session_factory(engine)
+    db = session_local()
+    try:
+        yield db
+    finally:
+        db.close()
 
 
 def check_database_connection(engine: Engine) -> DatabaseHealth:

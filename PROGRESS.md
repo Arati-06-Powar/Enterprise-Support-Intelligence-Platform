@@ -6,8 +6,9 @@
 - **Frontend:** React + Vite (`node:22-alpine` in Docker; local `npm.cmd` due to Windows PowerShell execution policy)
 - **Orchestration:** LangGraph (single graph with specialised nodes)
 - **LLM:** Provider-agnostic wrapper (Groq default via `.env`)
-- **Embeddings:** `sentence-transformers/all-MiniLM-L6-v2` (configurable dimension)
+- **Embeddings:** `sentence-transformers/all-MiniLM-L6-v2` (configurable dimension, default `384`)
 - **Database:** PostgreSQL 16 + pgvector (`pgvector/pgvector:pg16` in Docker) + Postgres Full-Text Search
+- **Auth & Passwords:** Argon2id (`pwdlib[argon2]`) + HS256 JWT (`PyJWT`), 4 RBAC roles (`employee`, `support_agent`, `hr`, `admin`)
 - **ML:** scikit-learn (TF-IDF + Logistic Regression baseline; compare LinearSVC, RandomForest, XGBoost)
 - **Evaluation & Tracking:** Ragas + MLflow
 - **Metrics Policy:** No invented metrics; all numbers must come from actual runs.
@@ -19,7 +20,7 @@
 | Phase | Name | Status | Scope |
 |---|---|---|---|
 | 1 | Foundation | Done | Repo structure, git, FastAPI + React skeleton, Postgres + pgvector in Docker, DB connection test |
-| 2 | Database + Auth | Pending | Schema (11 tables), migrations, JWT login, roles |
+| 2 | Database + Auth | Done | Schema (11 tables), Alembic migrations, JWT login, RBAC roles, synthetic seed script |
 | 3 | Document Ingestion | Pending | PDF/DOCX/TXT parsing, heading/paragraph chunking, metadata, checksum dedup, synthetic docs |
 | 4 | Embeddings + Search | Pending | pgvector HNSW embeddings + Postgres FTS search |
 | 5 | Basic RAG | Pending | Prompting, grounded answers, citations, conversation memory |
@@ -35,12 +36,13 @@
 
 ## Completed Phases
 - **Phase 1 — Foundation:**
-  - Initialized Git (`main` branch) and `.gitignore` (excluding `backend/.venv`, `node_modules`, `.env`, `__pycache__`, `mlruns`, large model artifacts).
-  - Created full project folder layout (`backend/`, `frontend/`, `data/`, `experiments/`, `mlflow/`, `docs/`, `.github/workflows/`, `db/`).
-  - Implemented FastAPI skeleton (`config.py`, `database/session.py`, `api/health.py`, `main.py`) with `GET /api/health` returning 200 when Postgres + pgvector are connected and 503 when disconnected.
-  - Implemented React + Vite skeleton calling `/api/health` and displaying API + DB + pgvector status.
-  - Configured `docker-compose.yml` (`pgvector/pgvector:pg16`, `backend`, `frontend`) + `db/init.sql`.
-  - Verified live `postgres` container health, `vite build`, and all 4 `pytest` tests passing (including live PostgreSQL + pgvector query).
+  - Initialized Git (`main` branch), `.gitignore`, folder layout, `.env.example`, `docker-compose.yml`, `db/init.sql`, FastAPI `GET /api/health`, React + Vite status UI, and live Postgres + pgvector check.
+- **Phase 2 — Database + Auth:**
+  - Implemented all 11 SQLAlchemy 2.0 ORM models (`users`, `documents`, `document_chunks`, `conversations`, `messages`, `retrieval_logs`, `support_tickets`, `ticket_events`, `approvals`, `feedback`, `evaluation_runs`) with foreign keys, JSONB metadata, `documents.department` + `documents.access_level` for ACLs, and `document_chunks.embedding` (`Vector(384)` + HNSW index) + `document_chunks.content_tsv` (`TSVECTOR` + GIN index).
+  - Configured Alembic (`alembic.ini`, `alembic/env.py`, `0001_initial_schema.py`) reading DB URL and embedding dimension from config.
+  - Implemented Argon2id password hashing (`pwdlib`), JWT creation/verification (`PyJWT`), `get_current_user` & `require_roles(...)` dependencies, `POST /api/auth/login`, `GET /api/auth/me`, and `GET /api/auth/admin-only`.
+  - Added idempotent synthetic seed script (`python -m app.database.seed`) creating `employee`, `support_agent`, `hr`, and `admin` test accounts (`@example.com`).
+  - Verified Alembic `downgrade base` + `upgrade head` and all 11 `pytest` tests passing (401 without/invalid token, 403 for non-admin roles, 200 for admin).
 
 ## Next Step
-- **Phase 2 — Database + Auth:** Design and migrate the 11 PostgreSQL tables, implement password hashing + JWT login (`POST /api/auth/login`), RBAC roles, and auth tests.
+- **Phase 3 — Document Ingestion:** Build PDF/DOCX/TXT parsers, heading/paragraph chunker (~500–700 tokens, overlap), metadata + checksum dedup/version re-indexing, synthetic company policy documents, and ingestion tests.
