@@ -14,6 +14,7 @@ class TicketPrediction(BaseModel):
     confidence: float = Field(..., ge=0.0, le=1.0)
     needs_human_review: bool
     classifier_source: str
+    model_version: str | None = None
 
 
 class TicketClassifierInterface(ABC):

@@ -270,6 +270,7 @@ def test_low_confidence_abstains_without_calling_answer_llm(graph_db) -> None:
 def test_ticket_creation_status_ownership_and_patch_rbac(graph_db) -> None:
     """Tool Executor creates tickets/events; status and PATCH enforce ownership and RBAC."""
     app.dependency_overrides[get_llm_client] = lambda: _intent_aware_fake_llm()
+    app.dependency_overrides[get_settings] = lambda: Settings(classifier_backend="stub")
     client = TestClient(app)
 
     emp_token = _login_token(client, "employee@example.com")

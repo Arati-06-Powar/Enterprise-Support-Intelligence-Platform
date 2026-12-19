@@ -1,0 +1,9 @@
+task,model_family,cv_macro_f1,val_accuracy,val_macro_precision,val_macro_recall,val_macro_f1,train_seconds,infer_ms_per_ticket,best_params
+category,logistic_regression,0.9776,0.9905,0.9907,0.9906,0.9906,0.471,0.224,"{""C"": 0.5}"
+category,linear_svc_calibrated,0.9817,0.9905,0.9907,0.9906,0.9906,0.547,0.245,"{""C"": 0.25}"
+category,random_forest,0.9807,0.9905,0.9907,0.9906,0.9906,0.835,0.481,"{""n_estimators"": 150, ""max_depth"": null}"
+category,xgboost,0.9622,0.9857,0.9859,0.9858,0.9857,41.502,0.847,"{""n_estimators"": 120, ""max_depth"": 4}"
+priority,logistic_regression,0.7872,0.8571,0.8327,0.8533,0.8404,0.453,0.218,"{""C"": 1.0}"
+priority,linear_svc_calibrated,0.8108,0.8667,0.8698,0.85,0.8588,0.37,0.26,"{""C"": 0.25}"
+priority,random_forest,0.7965,0.8476,0.8285,0.8294,0.8286,0.756,0.652,"{""n_estimators"": 150, ""max_depth"": null}"
+priority,xgboost,0.7947,0.8429,0.8426,0.8275,0.8343,24.055,0.459,"{""n_estimators"": 120, ""max_depth"": 4}"

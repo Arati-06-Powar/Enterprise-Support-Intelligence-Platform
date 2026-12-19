@@ -5,12 +5,15 @@ from datetime import datetime
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.agents.tools import create_ticket_tool
+from app.config import Settings, get_settings
 from app.database.models import SupportTicket, TicketEvent, User
 from app.database.session import get_db
+from app.ml.stub_classifier import get_ticket_classifier
 from app.security.dependencies import UserRole, get_current_user, require_roles
 
 router = APIRouter(prefix="/api/tickets", tags=["tickets"])
@@ -66,6 +69,75 @@ class TicketPatchRequest(BaseModel):
     priority: Literal["low", "medium", "high", "critical"] | None = None
     assigned_team: str | None = None
     comment: str | None = None
+
+
+class TicketClassifyRequest(BaseModel):
+    """Input text submitted to POST /api/tickets/classify."""
+
+    text: str = Field(..., min_length=3, max_length=4000)
+
+
+class TicketClassifyResponse(BaseModel):
+    """ML prediction response for POST /api/tickets/classify."""
+
+    category: str
+    priority: str
+    team: str
+    confidence: float
+    needs_human_review: bool
+    classifier_source: str
+    model_version: str | None = None
+
+
+class TicketCreateRequest(BaseModel):
+    """Payload to create and auto-classify a ticket directly via REST."""
+
+    title: str = Field(..., min_length=3, max_length=255)
+    description: str = Field(..., min_length=3, max_length=4000)
+
+
+@router.post("/classify", response_model=TicketClassifyResponse)
+def classify_ticket(
+    payload: TicketClassifyRequest,
+    current_user: User = Depends(get_current_user),
+    settings: Settings = Depends(get_settings),
+) -> TicketClassifyResponse:
+    """Predict category, priority, team, and review flag for ticket text (login required)."""
+    _ = current_user
+    classifier = get_ticket_classifier(settings)
+    pred = classifier.predict(payload.text)
+    return TicketClassifyResponse(
+        category=pred.category,
+        priority=pred.priority,
+        team=pred.assigned_team,
+        confidence=pred.confidence,
+        needs_human_review=pred.needs_human_review,
+        classifier_source=pred.classifier_source,
+        model_version=pred.model_version,
+    )
+
+
+@router.post("", response_model=TicketOut, status_code=status.HTTP_201_CREATED)
+def create_ticket(
+    payload: TicketCreateRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+) -> TicketOut:
+    """Create a support ticket and auto-classify it using the configured classifier."""
+    classifier = get_ticket_classifier(settings)
+    pred = classifier.predict(f"{payload.title}. {payload.description}")
+    created = create_ticket_tool(
+        db,
+        user_id=current_user.id,
+        user_role=current_user.role,
+        conversation_id=None,
+        title=payload.title,
+        description=payload.description,
+        prediction=pred,
+    )
+    row = db.scalar(select(SupportTicket).where(SupportTicket.id == uuid.UUID(created["id"])))
+    return TicketOut.model_validate(row)
 
 
 @router.get("", response_model=list[TicketOut])

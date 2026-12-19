@@ -44,6 +44,13 @@ class Settings(BaseSettings):
     keyword_min_score: float = 0.001
     rag_history_turns: int = 4
 
+    # Ticket ML classifier configuration
+    classifier_backend: Literal["ml", "stub"] = "ml"
+    classifier_confidence_threshold: float = 0.55
+    classifier_triage_team: str = "service_desk_triage"
+    classifier_artifacts_dir: str = "ml_artifacts/ticket_classifier/v1"
+    mlflow_tracking_uri: str = ""
+
     jwt_secret_key: str = "replace-with-a-strong-random-secret"
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 60

@@ -55,6 +55,16 @@ class StubTicketClassifier(TicketClassifierInterface):
         )
 
 
-def get_ticket_classifier() -> TicketClassifierInterface:
-    """Return the active ticket classifier (Phase 7 stub; swapped in Phase 8)."""
-    return StubTicketClassifier()
+def get_ticket_classifier(settings=None) -> TicketClassifierInterface:
+    """Return the configured ticket classifier ('ml' default or 'stub' fallback)."""
+    from app.config import get_settings
+
+    cfg = settings or get_settings()
+    backend = cfg.classifier_backend.strip().lower()
+    if backend == "stub":
+        return StubTicketClassifier()
+    if backend == "ml":
+        from app.ml.ml_classifier import MLTicketClassifier
+
+        return MLTicketClassifier(settings=cfg)
+    raise ValueError(f"Unsupported CLASSIFIER_BACKEND '{cfg.classifier_backend}'")

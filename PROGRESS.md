@@ -11,7 +11,11 @@
 - **Database:** PostgreSQL 16 + pgvector (`pgvector/pgvector:pg16` in Docker) + Postgres Full-Text Search
 - **Auth & Passwords:** Argon2id (`pwdlib[argon2]`) + HS256 JWT (`PyJWT`), 4 RBAC roles (`employee`, `support_agent`, `hr`, `admin`)
 - **Ingestion:** `pypdf`, `python-docx`, `fpdf2` (synthetic PDFs), offline deterministic word/punctuation tokenizer (`chunker.py`, 500–700 tokens, 75-token overlap), SHA-256 dedup & version re-indexing
-- **ML (Phase 7 Stub → Phase 8 ML):** `TicketClassifierInterface` + `StubTicketClassifier` (word-boundary keyword stub in `backend/app/ml/stub_classifier.py`; real scikit-learn ML comes in Phase 8)
+- **Ticket ML (Phase 8):**
+  - 1,400-row realistic synthetic dataset (`data/ticket_dataset/tickets.csv`, 8 categories, 4 priorities, typos, Hinglish, cross-domain ambiguity, ~4% label noise, stratified 70/15/15 split with zero text leakage).
+  - TF-IDF (`word 1-2` + `char_wb 3-5`) with 4 model families compared and tracked in local MLflow (`mlflow/mlruns`).
+  - Category winner: `logistic_regression` (Test Macro F1 `0.9715`, Test Acc `0.9714`). Priority winner: `linear_svc_calibrated` (Test Macro F1 `0.8129`, Test Acc `0.8143`).
+  - `CLASSIFIER_BACKEND=ml` (default; `stub` preserved for tests), confidence fallback (`CLASSIFIER_CONFIDENCE_THRESHOLD=0.55` -> `needs_human_review=True`, `service_desk_triage`), `POST /api/tickets/classify`, and `POST /api/tickets`.
 - **Evaluation & Tracking:** Ragas + MLflow
 - **Metrics Policy:** No invented metrics; all numbers must come from actual runs.
 
@@ -28,7 +32,7 @@
 | 5 | Basic RAG | Done | Provider-agnostic LLM wrapper, grounded citations, abstention, conversation memory, `/api/chat` |
 | 6 | Hybrid Retrieval | Done | Reciprocal Rank Fusion (RRF), cross-encoder reranking, dev benchmark (32 questions) |
 | 7 | LangGraph Workflow | Done | Single stateful `StateGraph` with 9 specialised nodes, HITL `PostgresSaver`, `/api/tickets` & `/api/approvals` |
-| 8 | Ticket ML | Pending | Synthetic ticket dataset, category & priority models, MLflow tracking, fallback |
+| 8 | Ticket ML | Done | 1,400-row synthetic ticket dataset, 4-model comparison + MLflow, `MLTicketClassifier` + `/classify` |
 | 9 | Security + Approvals | Pending | Document-level ACL, prompt-injection tests, PII redaction, rate limiting, human approval |
 | 10 | Evaluation + MLflow | Pending | ~200-example eval set, Ragas metrics, P95 latency, experiment comparisons |
 | 11 | Frontend + Deploy | Pending | Employee Assistant, Admin Panel, AI Evaluation Dashboard, Docker Compose & CI |
@@ -43,11 +47,12 @@
 - **Phase 4 — Embeddings + Search:** Lazy singleton `sentence-transformers` embeddings, automatic + backfill `embedding`/`tsvector` indexing, ACL-pre-filtered `vector_search` + `keyword_search`, and `POST /api/search/debug`.
 - **Phase 5 — Basic RAG:** Provider-agnostic `GroqLLM` / `FakeLLM`, grounded `[n]` citation prompt with untrusted-data boundary, abstention, conversation memory, `POST /api/chat`, and owner-only `GET /api/conversations/{id}`.
 - **Phase 6 — Hybrid Retrieval:** RRF fusion (`rrf_k=60`), cross-encoder reranking (`ms-marco-MiniLM-L-6-v2`), mode-aware abstention, 32-question dev benchmark (`hybrid_rerank` R@1 `1.0000`, MRR `1.0000`, `420.29 ms` vs `hybrid` `22.19 ms`).
-- **Phase 7 — LangGraph Workflow:**
-  - Built one stateful `StateGraph` (`backend/app/agents/graph.py`) with 9 specialised nodes (`request_router`, `query_rewriter`, `retriever`, `confidence_gate`, `answer_generator`, `citation_validator`, `ticket_classifier`, `approval_handler`, `tool_executor`) and compact per-node latency/state trace.
-  - Added `TicketClassifierInterface` + Phase 7 `StubTicketClassifier`, role-gated `create_ticket_tool` / `get_ticket_status_tool`, and PostgreSQL-backed `PostgresSaver` checkpointer (`thread_id = conversation_id`).
-  - Wired `POST /api/chat` to the graph, and added `GET /api/tickets`, `GET /api/tickets/{id}`, `PATCH /api/tickets/{id}`, `GET /api/approvals`, and `POST /api/approvals/{id}/decision` (blocking self-approval, resuming paused threads on approve/reject).
-  - Verified 41 passed + 1 skipped optional manual Groq test in `pytest -v`.
+- **Phase 7 — LangGraph Workflow:** Single stateful `StateGraph` with 9 specialised nodes, `PostgresSaver` checkpoints, `/api/tickets`, and `/api/approvals/{id}/decision`.
+- **Phase 8 — Ticket ML:**
+  - Generated 1,400 synthetic tickets (`data/ticket_dataset/tickets.csv` + `README.md`).
+  - Trained & compared Logistic Regression, Calibrated LinearSVC, Random Forest, and XGBoost (`experiments/classification/train_ticket_models.py`) with 3-fold CV, validation tuning, MLflow logging (`mlflow/mlruns`), confusion matrix PNGs, and comparison charts.
+  - Exported versioned `v1` artifacts (`category_model.joblib`, `priority_model.joblib`, `metadata.json`, `model_card.md`) and implemented `MLTicketClassifier` behind `TicketClassifierInterface` (`CLASSIFIER_BACKEND=ml|stub`), `POST /api/tickets/classify`, and `POST /api/tickets`.
+  - Verified 46 passed + 1 skipped optional manual Groq test in `pytest -v`.
 
 ## Next Step
-- **Phase 8 — Ticket ML:** Generate synthetic labelled ticket dataset (300–500+), train & compare TF-IDF + Logistic Regression baseline vs LinearSVC, RandomForest, XGBoost (category + priority models) with confidence fallback, and plug into `TicketClassifierInterface` (`get_ticket_classifier`).
+- **Phase 9 — Security + Approvals:** Harden document-level ACLs, build PII redaction, rate limiting, structured security audit logging, and run a prompt-injection & authorization attack test suite.

@@ -335,7 +335,7 @@ def build_support_graph(
 
     def ticket_classifier(state: SupportGraphState) -> dict[str, Any]:
         t0 = time.perf_counter()
-        classifier = get_ticket_classifier()
+        classifier = get_ticket_classifier(settings)
         prediction = classifier.predict(state["question"])
         pred_dict = prediction.model_dump()
 
@@ -451,7 +451,7 @@ def build_support_graph(
                 }
             elif intent == "sensitive_action" and state.get("approval_status") == "approved":
                 action_type = state.get("approval_action_type") or "sensitive_action"
-                pred = get_ticket_classifier().predict(state["question"])
+                pred = get_ticket_classifier(settings).predict(state["question"])
                 ticket = create_ticket_tool(
                     db,
                     user_id=user_id,

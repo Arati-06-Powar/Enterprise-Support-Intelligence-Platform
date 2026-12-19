@@ -1,0 +1,38 @@
+{
+  "model_version": "v1",
+  "trained_at": "2026-12-19T19:29:44.374374+00:00",
+  "dataset_rows": 1400,
+  "splits": {
+    "train": 980,
+    "val": 210,
+    "test": 210
+  },
+  "category_to_team": {
+    "network_vpn": "network_ops",
+    "password_access": "iam_security",
+    "hardware": "workplace_it",
+    "software": "app_support",
+    "email": "messaging_ops",
+    "security_incident": "soc_security",
+    "hr_request": "hr_operations",
+    "other": "service_desk"
+  },
+  "category_model": {
+    "algorithm": "logistic_regression",
+    "params": {
+      "C": 0.5
+    },
+    "val_macro_f1": 0.9906,
+    "test_macro_f1": 0.9715,
+    "test_accuracy": 0.9714
+  },
+  "priority_model": {
+    "algorithm": "linear_svc_calibrated",
+    "params": {
+      "C": 0.25
+    },
+    "val_macro_f1": 0.8588,
+    "test_macro_f1": 0.8129,
+    "test_accuracy": 0.8143
+  }
+}

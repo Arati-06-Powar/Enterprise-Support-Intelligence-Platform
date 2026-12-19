@@ -73,7 +73,11 @@ def create_ticket_tool(
         status=initial_status,
         ml_confidence=prediction.confidence,
         needs_human_review=prediction.needs_human_review,
-        metadata_={"classifier_source": prediction.classifier_source},
+        metadata_={
+            "classifier_source": prediction.classifier_source,
+            "model_version": prediction.model_version,
+            "ml_confidence": prediction.confidence,
+        },
     )
     db.add(ticket)
     db.flush()
