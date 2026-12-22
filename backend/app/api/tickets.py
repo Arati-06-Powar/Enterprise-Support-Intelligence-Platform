@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 from typing import Any, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -14,6 +14,7 @@ from app.config import Settings, get_settings
 from app.database.models import SupportTicket, TicketEvent, User
 from app.database.session import get_db
 from app.ml.stub_classifier import get_ticket_classifier
+from app.security.audit import extract_client_ip, record_audit_event
 from app.security.dependencies import UserRole, get_current_user, require_roles
 
 router = APIRouter(prefix="/api/tickets", tags=["tickets"])
@@ -120,6 +121,7 @@ def classify_ticket(
 @router.post("", response_model=TicketOut, status_code=status.HTTP_201_CREATED)
 def create_ticket(
     payload: TicketCreateRequest,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
@@ -135,6 +137,21 @@ def create_ticket(
         title=payload.title,
         description=payload.description,
         prediction=pred,
+    )
+    record_audit_event(
+        db,
+        action="ticket.create",
+        resource_type="support_ticket",
+        resource_id=created["id"],
+        status="success",
+        user_id=current_user.id,
+        ip=extract_client_ip(request),
+        metadata={
+            "category": created["category"],
+            "priority": created["priority"],
+            "assigned_team": created["assigned_team"],
+            "needs_human_review": created["needs_human_review"],
+        },
     )
     row = db.scalar(select(SupportTicket).where(SupportTicket.id == uuid.UUID(created["id"])))
     return TicketOut.model_validate(row)
@@ -189,6 +206,7 @@ def get_ticket(
 def update_ticket(
     ticket_id: uuid.UUID,
     payload: TicketPatchRequest,
+    request: Request,
     current_user: User = Depends(require_roles(UserRole.SUPPORT_AGENT, UserRole.ADMIN)),
     db: Session = Depends(get_db),
 ) -> TicketOut:
@@ -224,5 +242,15 @@ def update_ticket(
         )
         db.commit()
         db.refresh(ticket)
+        record_audit_event(
+            db,
+            action="ticket.update",
+            resource_type="support_ticket",
+            resource_id=str(ticket.id),
+            status="success",
+            user_id=current_user.id,
+            ip=extract_client_ip(request),
+            metadata={"changed_fields": list(changes.keys())},
+        )
 
     return TicketOut.model_validate(ticket)

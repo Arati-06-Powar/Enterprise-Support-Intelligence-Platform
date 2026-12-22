@@ -21,3 +21,5 @@ mlflow==2.19.0
 matplotlib==3.10.0
 pytest==8.3.4
 httpx==0.28.1
+ragas==0.2.15
+datasets==3.2.0

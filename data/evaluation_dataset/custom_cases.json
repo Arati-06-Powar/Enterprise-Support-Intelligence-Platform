@@ -1,0 +1,5 @@
+{
+  "version": "1.0",
+  "description": "Optional user-authored evaluation cases. Add rows matching EvaluationCase schema with split='custom' (or 'dev'/'test' carefully).",
+  "cases": []
+}

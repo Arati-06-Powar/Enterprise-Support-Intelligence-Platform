@@ -1,18 +1,35 @@
-"""Document ingestion and listing API endpoints."""
+"""Document ingestion and listing API endpoints with content validation and auditing."""
 
 import uuid
 from datetime import datetime
 from typing import Any, Literal
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    Form,
+    HTTPException,
+    Query,
+    Request,
+    UploadFile,
+    status,
+)
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.config import Settings, get_settings
 from app.database.models import Document, DocumentChunk, User
 from app.database.session import get_db
 from app.ingestion.service import IngestionError, VersionConflictError, ingest_document
+from app.security.audit import extract_client_ip, record_audit_event
 from app.security.dependencies import UserRole, get_current_user, require_roles
+from app.security.validation import (
+    UploadTooLargeError,
+    UploadValidationError,
+    validate_upload_content,
+)
 
 router = APIRouter(prefix="/api/documents", tags=["documents"])
 
@@ -73,6 +90,7 @@ class DocumentDetailResponse(BaseModel):
     status_code=status.HTTP_201_CREATED,
 )
 async def upload_document(
+    request: Request,
     file: UploadFile = File(...),
     title: str | None = Form(None),
     department: str = Form("general"),
@@ -80,6 +98,7 @@ async def upload_document(
     version: int | None = Form(None),
     current_user: User = Depends(require_roles(UserRole.ADMIN, UserRole.HR)),
     db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
 ) -> DocumentUploadResponse:
     """Ingest a PDF, DOCX, or TXT document (restricted to admin and hr roles)."""
     if not file.filename:
@@ -88,11 +107,25 @@ async def upload_document(
             detail="Filename is required.",
         )
 
-    raw_bytes = await file.read()
+    max_bytes = settings.max_upload_size_mb * 1024 * 1024
+    raw_bytes = await file.read(max_bytes + 1)
+    client_ip = extract_client_ip(request)
+
+    try:
+        safe_filename, _ext = validate_upload_content(
+            file.filename, raw_bytes, max_bytes=max_bytes
+        )
+    except UploadTooLargeError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_413_CONTENT_TOO_LARGE, detail=str(exc)
+        ) from exc
+    except UploadValidationError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
     try:
         result = ingest_document(
             db,
-            filename=file.filename,
+            filename=safe_filename,
             content=raw_bytes,
             department=department,
             access_level=access_level,
@@ -104,6 +137,27 @@ async def upload_document(
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     except IngestionError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+    audit_action = (
+        "document.reindex" if result.status == "reindexed" else "document.upload"
+    )
+    record_audit_event(
+        db,
+        action=audit_action,
+        resource_type="document",
+        resource_id=str(result.document.id),
+        user_id=current_user.id,
+        status="success",
+        ip=client_ip,
+        metadata={
+            "filename": safe_filename,
+            "ingest_status": result.status,
+            "version": result.document.version,
+            "department": result.document.department,
+            "access_level": result.document.access_level,
+            "chunks_created": result.chunks_created,
+        },
+    )
 
     return DocumentUploadResponse(
         status=result.status,
@@ -129,7 +183,6 @@ def list_documents(
     if access_level:
         stmt = stmt.where(Document.access_level == access_level.strip().lower())
 
-    # Hide hr-restricted documents unless caller is hr or admin.
     if current_user.role not in {str(UserRole.ADMIN), str(UserRole.HR)}:
         stmt = stmt.where(Document.access_level != "hr-restricted")
 
@@ -162,9 +215,12 @@ def get_document_detail(
         .where(DocumentChunk.document_id == doc.id)
         .order_by(DocumentChunk.chunk_index.asc())
     ).all()
-    chunk_count = db.scalar(
-        select(func.count(DocumentChunk.id)).where(DocumentChunk.document_id == doc.id)
-    ) or 0
+    chunk_count = (
+        db.scalar(
+            select(func.count(DocumentChunk.id)).where(DocumentChunk.document_id == doc.id)
+        )
+        or 0
+    )
 
     return DocumentDetailResponse(
         document=DocumentOut.model_validate(doc),

@@ -22,6 +22,7 @@ from app.rag.service import (
 )
 from app.retrieval.search import SearchResult, build_retrieval_metadata
 from app.security.dependencies import UserRole
+from app.security.pii import redact_pii
 
 
 class PendingApprovalConflictError(RuntimeError):
@@ -72,7 +73,7 @@ def _persist_assistant_turn(
     assistant_msg = Message(
         conversation_id=conversation_id,
         role="assistant",
-        content=str(final_state.get("answer") or ""),
+        content=redact_pii(str(final_state.get("answer") or "")),
         citations=[c.model_dump(mode="json") for c in citations],
         confidence=confidence,
         metadata_={
@@ -102,8 +103,12 @@ def _persist_assistant_turn(
                 user_id=user_id,
                 conversation_id=conversation_id,
                 message_id=assistant_msg.id,
-                query=question,
-                rewritten_query=final_state.get("rewritten_query"),
+                query=redact_pii(question),
+                rewritten_query=(
+                    redact_pii(final_state["rewritten_query"])
+                    if final_state.get("rewritten_query")
+                    else None
+                ),
                 retrieval_mode=mode,
                 retrieved_chunk_ids=[str(c.chunk_id) for c in parsed_chunks],
                 scores={str(c.chunk_id): c.score for c in parsed_chunks},
@@ -141,7 +146,8 @@ def run_support_graph_chat(
     conversation_id: uuid.UUID | None = None,
 ) -> GraphChatResult:
     """Run one turn through the persisted LangGraph workflow."""
-    cleaned_question = question.strip()
+    # Redact PII before storing in messages so raw secrets/PII never persist in chat history.
+    cleaned_question = redact_pii(question.strip())
     conversation = _load_or_create_conversation(
         db,
         user=user,

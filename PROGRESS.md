@@ -16,6 +16,12 @@
   - TF-IDF (`word 1-2` + `char_wb 3-5`) with 4 model families compared and tracked in local MLflow (`mlflow/mlruns`).
   - Category winner: `logistic_regression` (Test Macro F1 `0.9715`, Test Acc `0.9714`). Priority winner: `linear_svc_calibrated` (Test Macro F1 `0.8129`, Test Acc `0.8143`).
   - `CLASSIFIER_BACKEND=ml` (default; `stub` preserved for tests), confidence fallback (`CLASSIFIER_CONFIDENCE_THRESHOLD=0.55` -> `needs_human_review=True`, `service_desk_triage`), `POST /api/tickets/classify`, and `POST /api/tickets`.
+- **Security Hardening (Phase 9):**
+  - `audit_logs` table (`0002_audit_logs` migration) + metadata scrubber + `GET /api/admin/audit` (admin only, filters + pagination).
+  - In-process sliding-window rate limiter (`rate_limiter`): per-`(ip, email)` failed-login lockout (`5 / 300s -> 429 + Retry-After`) and per-user `/api/chat` quota (`30 / 60s`), with Redis documented for multi-worker production.
+  - PII redaction (`pii.py`: email, phone incl. `+91`, Aadhaar, PAN, card, bearer/JWT/password) applied to persisted `messages`, `retrieval_logs`, LLM prompts, audit metadata, and LLM outputs.
+  - Direct & indirect prompt-injection guards (`injection.py`, `<untrusted_context_data>` boundary, chunk instruction stripping, system-prompt leak check), upload magic-byte/size validation (`MAX_UPLOAD_SIZE_MB=10`), security headers middleware, generic `500` handler, strict non-dev `JWT_SECRET_KEY` check, admin-only `/api/search/debug`, and dev-only seed guard.
+  - Security report in `docs/security_report.md` backed by `data/security_tests/security_cases.json` (23 injection cases + 27 ACL cases).
 - **Evaluation & Tracking:** Ragas + MLflow
 - **Metrics Policy:** No invented metrics; all numbers must come from actual runs.
 
@@ -33,7 +39,7 @@
 | 6 | Hybrid Retrieval | Done | Reciprocal Rank Fusion (RRF), cross-encoder reranking, dev benchmark (32 questions) |
 | 7 | LangGraph Workflow | Done | Single stateful `StateGraph` with 9 specialised nodes, HITL `PostgresSaver`, `/api/tickets` & `/api/approvals` |
 | 8 | Ticket ML | Done | 1,400-row synthetic ticket dataset, 4-model comparison + MLflow, `MLTicketClassifier` + `/classify` |
-| 9 | Security + Approvals | Pending | Document-level ACL, prompt-injection tests, PII redaction, rate limiting, human approval |
+| 9 | Security + Approvals | Done | Audit logs, rate limiting, PII redaction, injection guards, upload/header/config hardening, security report |
 | 10 | Evaluation + MLflow | Pending | ~200-example eval set, Ragas metrics, P95 latency, experiment comparisons |
 | 11 | Frontend + Deploy | Pending | Employee Assistant, Admin Panel, AI Evaluation Dashboard, Docker Compose & CI |
 | 12 | Docs + Demo | Pending | Architecture docs, README, interview walkthrough & demo prep |
@@ -54,5 +60,11 @@
   - Exported versioned `v1` artifacts (`category_model.joblib`, `priority_model.joblib`, `metadata.json`, `model_card.md`) and implemented `MLTicketClassifier` behind `TicketClassifierInterface` (`CLASSIFIER_BACKEND=ml|stub`), `POST /api/tickets/classify`, and `POST /api/tickets`.
   - Verified 46 passed + 1 skipped optional manual Groq test in `pytest -v`.
 
+- **Phase 9 — Security + Approvals:**
+  - Added `audit_logs` table (`0002_audit_logs` migration), sanitized audit writer (`audit.py`), and `GET /api/admin/audit` with filtering and pagination.
+  - Added in-process sliding-window rate limiting (`rate_limit.py`) on `/api/auth/login` failed attempts and `/api/chat`, plus PII redaction (`pii.py`) across chat inputs/persisted messages, retrieval logs, LLM prompts/outputs, and audit metadata.
+  - Added direct/indirect prompt-injection defence (`injection.py`), magic-byte/size upload & filename traversal validation (`validation.py`), security headers + safe 500 handler + tightened CORS in `main.py`, non-dev `JWT_SECRET_KEY` + seed guards, and admin restriction on `POST /api/search/debug`.
+  - Created `data/security_tests/security_cases.json` (23 prompt-injection + 27 access-control cases), `backend/tests/security/test_security_hardening.py`, and `docs/security_report.md`; verified 53 passed + 1 skipped optional manual Groq test in `pytest -v`.
+
 ## Next Step
-- **Phase 9 — Security + Approvals:** Harden document-level ACLs, build PII redaction, rate limiting, structured security audit logging, and run a prompt-injection & authorization attack test suite.
+- **Phase 10 — Evaluation + MLflow:** Build the ~200-example evaluation set, implement Ragas evaluation metrics (faithfulness, Recall@5, citation precision, unauthorized retrieval count, P95 latency), compare retrieval/chunking/embedding/prompt experiments, and track results in MLflow and `GET /api/admin/metrics`.

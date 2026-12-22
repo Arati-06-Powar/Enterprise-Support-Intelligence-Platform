@@ -231,7 +231,7 @@ def test_acl_blocks_hr_restricted_before_ranking_in_vector_and_keyword(
         )
         assert any(hit.access_level == "hr-restricted" for hit in kw_hits)
 
-    # Verify HTTP debug endpoint behavior & 401 gate
+    # Verify HTTP debug endpoint behavior: 401 unauth, 403 non-admin, 200 admin
     client = TestClient(app)
     assert (
         client.post("/api/search/debug", json={"query": "Wi-Fi", "mode": "keyword"}).status_code
@@ -244,10 +244,7 @@ def test_acl_blocks_hr_restricted_before_ranking_in_vector_and_keyword(
         headers={"Authorization": f"Bearer {emp_token}"},
         json={"query": "Performance Improvement Plan", "mode": "keyword", "top_k": 10},
     )
-    assert emp_resp.status_code == 200
-    assert all(
-        item["access_level"] != "hr-restricted" for item in emp_resp.json()["results"]
-    )
+    assert emp_resp.status_code == 403
 
     hr_token = _login_token(client, "hr@example.com")
     hr_resp = client.post(
@@ -255,9 +252,17 @@ def test_acl_blocks_hr_restricted_before_ranking_in_vector_and_keyword(
         headers={"Authorization": f"Bearer {hr_token}"},
         json={"query": "Performance Improvement Plan", "mode": "keyword", "top_k": 5},
     )
-    assert hr_resp.status_code == 200
+    assert hr_resp.status_code == 403
+
+    admin_token = _login_token(client, "admin@example.com")
+    admin_resp = client.post(
+        "/api/search/debug",
+        headers={"Authorization": f"Bearer {admin_token}"},
+        json={"query": "Performance Improvement Plan", "mode": "keyword", "top_k": 5},
+    )
+    assert admin_resp.status_code == 200
     assert any(
-        item["access_level"] == "hr-restricted" for item in hr_resp.json()["results"]
+        item["access_level"] == "hr-restricted" for item in admin_resp.json()["results"]
     )
 
 

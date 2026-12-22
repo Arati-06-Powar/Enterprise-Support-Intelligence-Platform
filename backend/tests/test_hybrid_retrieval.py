@@ -274,33 +274,60 @@ def test_hybrid_finds_exact_and_paraphrased_and_enforces_acl_in_all_modes(
     assert any("remote_work_and_wfh_policy" in (h.filename or "") for h in para_hits)
 
     # 3. ACL isolation across ALL 4 modes for employee, plus verifying reranker never sees restricted chunks
-    client = TestClient(app)
-    emp_token = _login_token(client, "employee@example.com")
-    hr_token = _login_token(client, "hr@example.com")
-
     reranker_seen_access_levels.clear()
     for mode in ("vector", "keyword", "hybrid", "hybrid_rerank"):
-        emp_resp = client.post(
-            "/api/search/debug",
-            headers={"Authorization": f"Bearer {emp_token}"},
-            json={"query": "45-day Performance Improvement Plan April review cycle", "mode": mode, "top_k": 10},
+        emp_hits = retrieve(
+            hybrid_db,
+            query="45-day Performance Improvement Plan April review cycle",
+            user_role="employee",
+            mode=mode,
+            top_k=10,
         )
-        assert emp_resp.status_code == 200
-        body = emp_resp.json()
-        assert body["mode"] == mode
-        assert all(item["access_level"] != "hr-restricted" for item in body["results"])
+        assert all(hit.access_level != "hr-restricted" for hit in emp_hits)
 
     # Prove reranker never even received an hr-restricted candidate for employee
     assert "hr-restricted" not in reranker_seen_access_levels
 
     # HR user CAN retrieve hr-restricted via hybrid_rerank
-    hr_resp = client.post(
+    hr_hits = retrieve(
+        hybrid_db,
+        query="45-day Performance Improvement Plan",
+        user_role="hr",
+        mode="hybrid_rerank",
+        top_k=5,
+    )
+    assert any(hit.access_level == "hr-restricted" for hit in hr_hits)
+
+    # /api/search/debug is restricted to admin only (403 for employee/hr, 200 for admin)
+    client = TestClient(app)
+    emp_token = _login_token(client, "employee@example.com")
+    hr_token = _login_token(client, "hr@example.com")
+    admin_token = _login_token(client, "admin@example.com")
+
+    assert (
+        client.post(
+            "/api/search/debug",
+            headers={"Authorization": f"Bearer {emp_token}"},
+            json={"query": "45-day Performance Improvement Plan", "mode": "hybrid_rerank", "top_k": 5},
+        ).status_code
+        == 403
+    )
+    assert (
+        client.post(
+            "/api/search/debug",
+            headers={"Authorization": f"Bearer {hr_token}"},
+            json={"query": "45-day Performance Improvement Plan", "mode": "hybrid_rerank", "top_k": 5},
+        ).status_code
+        == 403
+    )
+    admin_resp = client.post(
         "/api/search/debug",
-        headers={"Authorization": f"Bearer {hr_token}"},
+        headers={"Authorization": f"Bearer {admin_token}"},
         json={"query": "45-day Performance Improvement Plan", "mode": "hybrid_rerank", "top_k": 5},
     )
-    assert hr_resp.status_code == 200
-    assert any(item["access_level"] == "hr-restricted" for item in hr_resp.json()["results"])
+    assert admin_resp.status_code == 200
+    assert admin_resp.json()["mode"] == "hybrid_rerank"
+    assert any(item["access_level"] == "hr-restricted" for item in admin_resp.json()["results"])
 
 
 def test_real_cross_encoder_hybrid_rerank_integration(tmp_path: Path) -> None:

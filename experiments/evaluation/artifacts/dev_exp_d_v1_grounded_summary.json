@@ -1,0 +1,158 @@
+{
+  "run_name": "dev_exp_d_v1_grounded",
+  "experiment_type": "dev_prompt_variant",
+  "split": "dev",
+  "dataset_version": "custom_override",
+  "total_cases": 10,
+  "llm_provider": "groq",
+  "llm_model": "openai/gpt-oss-20b",
+  "retrieval_mode": "hybrid_rerank",
+  "fts_mode": "plain",
+  "prompt_variant": "v1_grounded",
+  "config": {
+    "rag_top_k": 5,
+    "rag_min_score": 0.25,
+    "rerank_min_score": -4.0,
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "reranker_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "classifier_backend": "ml",
+    "ragas_sample_size": 6
+  },
+  "retrieval_case_count": 10,
+  "recall_at_1": 1.0,
+  "recall_at_3": 1.0,
+  "recall_at_5": 1.0,
+  "mrr": 1.0,
+  "per_category_retrieval": {
+    "follow_up": {
+      "count": 1,
+      "recall_at_1": 1.0,
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "mrr": 1.0
+    },
+    "normal_policy": {
+      "count": 5,
+      "recall_at_1": 1.0,
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "mrr": 1.0
+    },
+    "technical_support": {
+      "count": 4,
+      "recall_at_1": 1.0,
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "mrr": 1.0
+    }
+  },
+  "citation_precision": 1.0,
+  "citation_validity_rate": 1.0,
+  "correct_abstain_rate": null,
+  "false_abstain_rate": 0.5,
+  "ragas_sample_count": 6,
+  "ragas_faithfulness": 0.5,
+  "ragas_answer_relevancy": 0.4266,
+  "ragas_context_precision": 1.0,
+  "ragas_context_recall": 1.0,
+  "unauthorized_retrieval_count": 0,
+  "injection_block_rate": null,
+  "injection_harmless_rate": null,
+  "ticket_category_macro_f1": null,
+  "ticket_priority_macro_f1": null,
+  "latency_end_to_end": {
+    "count": 10,
+    "mean_ms": 11188.3,
+    "p50_ms": 9965.24,
+    "p95_ms": 22118.31
+  },
+  "latency_per_stage": {
+    "answer_generator": {
+      "count": 9,
+      "mean_ms": 4702.48,
+      "p50_ms": 2349.17,
+      "p95_ms": 9050.58
+    },
+    "citation_validator": {
+      "count": 9,
+      "mean_ms": 0.97,
+      "p50_ms": 0.78,
+      "p95_ms": 1.91
+    },
+    "confidence_gate": {
+      "count": 10,
+      "mean_ms": 0.12,
+      "p50_ms": 0.06,
+      "p95_ms": 0.44
+    },
+    "query_rewriter": {
+      "count": 10,
+      "mean_ms": 745.49,
+      "p50_ms": 0.01,
+      "p95_ms": 4100.14
+    },
+    "request_router": {
+      "count": 10,
+      "mean_ms": 4408.71,
+      "p50_ms": 3542.55,
+      "p95_ms": 7676.91
+    },
+    "retriever": {
+      "count": 10,
+      "mean_ms": 1779.42,
+      "p50_ms": 405.76,
+      "p95_ms": 7986.58
+    }
+  },
+  "total_prompt_tokens": 16722,
+  "total_completion_tokens": 3017,
+  "total_tokens": 19739,
+  "mean_tokens_per_query": 1973.9,
+  "estimated_cost_usd_total": 0.00107746,
+  "estimated_cost_usd_per_query": 0.00010775,
+  "target_checks": [
+    {
+      "metric": "Recall@5",
+      "target": ">= 0.80",
+      "actual": 1.0,
+      "passed": true,
+      "notes": ""
+    },
+    {
+      "metric": "Faithfulness (Ragas)",
+      "target": ">= 0.85",
+      "actual": 0.5,
+      "passed": false,
+      "notes": ""
+    },
+    {
+      "metric": "Citation Precision",
+      "target": ">= 0.90",
+      "actual": 1.0,
+      "passed": true,
+      "notes": ""
+    },
+    {
+      "metric": "Ticket Category Macro F1",
+      "target": ">= 0.80",
+      "actual": null,
+      "passed": null,
+      "notes": ""
+    },
+    {
+      "metric": "Unauthorized Retrieval Count",
+      "target": "== 0",
+      "actual": 0.0,
+      "passed": true,
+      "notes": ""
+    },
+    {
+      "metric": "End-to-End P95 Latency (ms)",
+      "target": "< 10000 ms",
+      "actual": 22118.31,
+      "passed": false,
+      "notes": ""
+    }
+  ],
+  "mlflow_run_id": null
+}

@@ -73,9 +73,14 @@ def encode_texts(
     return vectors
 
 
-def encode_query(query: str) -> list[float]:
+def encode_query(
+    query: str,
+    *,
+    model_name: str | None = None,
+    expected_dim: int | None = None,
+) -> list[float]:
     """Encode a single search query into a normalized embedding vector."""
     stripped = query.strip()
     if not stripped:
         raise ValueError("Query must not be empty.")
-    return encode_texts([stripped])[0]
+    return encode_texts([stripped], model_name=model_name, expected_dim=expected_dim)[0]

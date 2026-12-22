@@ -71,7 +71,14 @@ class GroqLLM(BaseLLM):
                     )
 
                 if response.status_code in RETRYABLE_STATUS_CODES and attempt < self.max_retries:
-                    time.sleep(self.retry_backoff_seconds * (attempt + 1))
+                    retry_after_raw = response.headers.get("retry-after")
+                    wait_seconds = self.retry_backoff_seconds * (2**attempt)
+                    if retry_after_raw:
+                        try:
+                            wait_seconds = max(wait_seconds, min(65.0, float(retry_after_raw)))
+                        except ValueError:
+                            pass
+                    time.sleep(wait_seconds)
                     continue
 
                 if response.status_code >= 400:

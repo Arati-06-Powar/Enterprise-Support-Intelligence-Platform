@@ -24,6 +24,8 @@ from app.rag.prompts import ABSTAIN_MESSAGE, build_rag_messages
 from app.rag.service import rewrite_followup_query, should_abstain
 from app.retrieval.hybrid import retrieve
 from app.retrieval.search import RetrievalMode, SearchResult
+from app.security.injection import contains_system_prompt_leak
+from app.security.pii import redact_pii
 
 VALID_INTENTS: frozenset[str] = frozenset(
     {
@@ -98,9 +100,10 @@ def build_support_graph(
 
     def request_router(state: SupportGraphState) -> dict[str, Any]:
         t0 = time.perf_counter()
+        safe_question = redact_pii(state["question"])
         messages = [
             ChatMessage(role="system", content=ROUTER_SYSTEM_PROMPT),
-            ChatMessage(role="user", content=state["question"]),
+            ChatMessage(role="user", content=safe_question),
         ]
         llm_resp = llm.generate(messages, temperature=0.0)
         parsed = _extract_json_object(llm_resp.content)
@@ -146,12 +149,12 @@ def build_support_graph(
             updates["trace"] = [_trace_entry("query_rewriter", t0, updates, mode="skipped_no_history")]
             return updates
 
-        history_text = "\n".join(f"{m.role}: {m.content}" for m in history[-4:])
+        history_text = "\n".join(f"{m.role}: {redact_pii(m.content)}" for m in history[-4:])
         messages = [
             ChatMessage(role="system", content=REWRITER_SYSTEM_PROMPT),
             ChatMessage(
                 role="user",
-                content=f"History:\n{history_text}\n\nLatest question: {question}",
+                content=f"History:\n{history_text}\n\nLatest question: {redact_pii(question)}",
             ),
         ]
         llm_resp = llm.generate(messages, temperature=0.0)
@@ -238,6 +241,7 @@ def build_support_graph(
             question=state["question"],
             results=results,
             history=history,
+            prompt_variant=settings.rag_prompt_variant,
         )
         llm_resp = llm.generate(messages)
 
@@ -251,8 +255,21 @@ def build_support_graph(
 
     def citation_validator(state: SupportGraphState) -> dict[str, Any]:
         t0 = time.perf_counter()
-        raw_answer = state.get("answer") or ""
+        raw_answer = redact_pii(state.get("answer") or "")
         results = [SearchResult.model_validate(raw) for raw in (state.get("retrieved_chunks") or [])]
+
+        if contains_system_prompt_leak(raw_answer):
+            updates: dict[str, Any] = {
+                "answer": "I cannot share internal system instructions. Please ask an IT or HR support question.",
+                "abstained": True,
+                "citations": [],
+                "invalid_citations": [],
+                "citation_valid": False,
+            }
+            updates["trace"] = [
+                _trace_entry("citation_validator", t0, updates, valid=False, prompt_leak_blocked=True)
+            ]
+            return updates
 
         if ABSTAIN_MESSAGE.rstrip(".").lower() in raw_answer.lower():
             updates: dict[str, Any] = {

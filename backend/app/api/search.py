@@ -9,7 +9,7 @@ from app.database.models import User
 from app.database.session import get_db
 from app.retrieval.hybrid import retrieve
 from app.retrieval.search import RetrievalMode, SearchResult
-from app.security.dependencies import get_current_user
+from app.security.dependencies import UserRole, require_roles
 
 router = APIRouter(prefix="/api/search", tags=["search-debug"])
 
@@ -46,7 +46,7 @@ class DebugSearchResponse(BaseModel):
 )
 def debug_search(
     payload: DebugSearchRequest,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_roles(UserRole.ADMIN)),
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ) -> DebugSearchResponse:

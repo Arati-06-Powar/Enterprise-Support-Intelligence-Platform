@@ -1,5 +1,6 @@
 """ACL-filtered vector (pgvector) and keyword (PostgreSQL FTS) search functions."""
 
+import re
 import time
 import uuid
 from typing import Any, Literal
@@ -8,11 +9,40 @@ from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.config import get_settings
 from app.database.models import Document, DocumentChunk, RetrievalLog
 from app.retrieval.embeddings import encode_query
 from app.security.dependencies import UserRole
+from app.security.pii import redact_pii
 
 RetrievalMode = Literal["vector", "keyword", "hybrid", "hybrid_rerank"]
+FtsQueryMode = Literal["plain", "websearch", "or"]
+
+_FTS_STOPWORDS = frozenset(
+    {
+        "a", "an", "and", "are", "as", "at", "be", "by", "can", "did", "do",
+        "does", "for", "from", "how", "i", "if", "in", "is", "it", "my", "of",
+        "on", "or", "our", "should", "that", "the", "this", "to", "what",
+        "when", "where", "which", "who", "why", "will", "with", "you", "your",
+    }
+)
+
+
+def build_tsquery(query: str, *, fts_mode: FtsQueryMode = "plain"):
+    """Build PostgreSQL tsquery expression ('plain' AND, 'websearch', or 'or' relaxed matching)."""
+    cleaned = query.strip()
+    if fts_mode == "websearch":
+        return func.websearch_to_tsquery("english", cleaned)
+    if fts_mode == "or":
+        tokens = [
+            tok
+            for tok in re.findall(r"[A-Za-z0-9]+", cleaned.lower())
+            if len(tok) >= 2 and tok not in _FTS_STOPWORDS
+        ]
+        if tokens:
+            deduped = list(dict.fromkeys(tokens))[:16]
+            return func.websearch_to_tsquery("english", " OR ".join(deduped))
+    return func.plainto_tsquery("english", cleaned)
 
 
 class SearchResult(BaseModel):
@@ -79,7 +109,7 @@ def _log_retrieval(
     db.add(
         RetrievalLog(
             user_id=user_id,
-            query=query,
+            query=redact_pii(query),
             retrieval_mode=mode,
             retrieved_chunk_ids=[str(item.chunk_id) for item in results],
             scores={str(item.chunk_id): item.score for item in results},
@@ -163,6 +193,7 @@ def keyword_search(
     user_id: uuid.UUID | None = None,
     top_k: int = 5,
     department: str | None = None,
+    fts_mode: FtsQueryMode | None = None,
     log_to_db: bool = True,
 ) -> list[SearchResult]:
     """Run ACL-pre-filtered PostgreSQL full-text search using ts_rank and GIN index."""
@@ -170,9 +201,10 @@ def keyword_search(
     if not stripped:
         raise ValueError("Query must not be empty.")
 
+    resolved_fts_mode: FtsQueryMode = fts_mode or get_settings().fts_query_mode
     start = time.perf_counter()
     allowed_levels = allowed_access_levels_for_role(user_role)
-    ts_query = func.plainto_tsquery("english", stripped)
+    ts_query = build_tsquery(stripped, fts_mode=resolved_fts_mode)
     rank_expr = func.ts_rank(DocumentChunk.content_tsv, ts_query)
 
     stmt = (

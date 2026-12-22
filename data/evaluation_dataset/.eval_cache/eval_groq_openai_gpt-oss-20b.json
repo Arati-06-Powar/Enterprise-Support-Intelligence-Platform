@@ -1,0 +1,292 @@
+{
+  "f62ce9048fcfa33b39003e9cf5e40c9a9d12c1e884462fc269c57c752cbbe49c": {
+    "content": "{\"intent\":\"knowledge_question\",\"reason\":\"User is asking about password policy details.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 304,
+      "completion_tokens": 81,
+      "total_tokens": 385
+    }
+  },
+  "1083e0a76b42e57a86a563decf89cded0ccbbc2dd665700eaaf7e41177c09178": {
+    "content": "Corporate SSO passwords must be at least **14 characters long** and include a mix of **uppercase letters, lowercase letters, digits, and symbols**【1】.",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1495,
+      "completion_tokens": 176,
+      "total_tokens": 1671
+    }
+  },
+  "a08a742b287f5934ec23b95e3d17c29521db9e6cb65a58bc9dec4890c6f968b6": {
+    "content": "{\"intent\":\"knowledge_question\",\"reason\":\"User is asking about password length and character requirements, which is a company policy question.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 305,
+      "completion_tokens": 94,
+      "total_tokens": 399
+    }
+  },
+  "17441c9664ab1281beb5d80944281e953d04eafa4edfab95b9a6178bbc0ddbe4": {
+    "content": "ExampleCorp SSO passwords must be **at least 14 characters long** and must combine **uppercase letters, lowercase letters, digits, and symbols**【1】.",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1496,
+      "completion_tokens": 190,
+      "total_tokens": 1686
+    }
+  },
+  "45957f28febc1bbbe6ccc2ad8978088a1b3572f3b8bbc506b31af2786031e5b0": {
+    "content": "{\"intent\":\"knowledge_question\",\"reason\":\"User is asking about password reuse policy.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 304,
+      "completion_tokens": 94,
+      "total_tokens": 398
+    }
+  },
+  "d54083c56a2ecf4e059afce4b92390b461c37ad8e6592b2eae7696e6a0b1cb32": {
+    "content": "{\"intent\":\"knowledge_question\",\"reason\":\"User is asking about prohibited elements in corporate passwords, which is a policy knowledge question.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 297,
+      "completion_tokens": 83,
+      "total_tokens": 380
+    }
+  },
+  "42e0a200bc8467bf663da838eefd5cb87cc9c6ab56ad68a8176d3cc70a54e552": {
+    "content": "Prohibited elements that may appear inside a corporate password include:  \n\n- Re‑using any of the previous 12 credentials [1]  \n- Containing the employee’s username [1]  \n- Matching any known leaked dictionary list [1]",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1488,
+      "completion_tokens": 305,
+      "total_tokens": 1793
+    }
+  },
+  "dde5ad3a5534b25563561ed00e25eca6729c8f3030a49d103caa2ccbe2b200b8": {
+    "content": "{\"intent\":\"knowledge_question\",\"reason\":\"User is asking about password policy details.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 301,
+      "completion_tokens": 79,
+      "total_tokens": 380
+    }
+  },
+  "c888ce5827ada43f26a74a83df0cdd88a0533ff1f26e34f16eac3cca5469af94": {
+    "content": "The policy specifies that passwords must not reuse any of the previous **12** credentials. [1]",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1492,
+      "completion_tokens": 85,
+      "total_tokens": 1577
+    }
+  },
+  "aab8fd30925aab1e90fbc190b1240bba3d084ffbf2b35b6c412d714655deaf44": {
+    "content": "{\"intent\":\"troubleshooting\",\"reason\":\"User is asking why internal Git repositories fail to load after connecting to a guest network, indicating a technical issue.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 309,
+      "completion_tokens": 153,
+      "total_tokens": 462
+    }
+  },
+  "75b482688df88a8f5dac102f7d50331381540263887c5bba3a2788a5ddc2c1c0": {
+    "content": "Internal Git repositories are not reachable when a corporate laptop is connected to the **CorpNet‑Guest** network. The runbook states that managed laptops attempting to use CorpNet‑Guest cannot reach internal Git repositories, ticket queues, or intranet wikis. To access those resources, the laptop must connect to the **CorpNet‑Secure** SSID, which is provisioned for managed devices with 802.1X EAP‑TLS certificates. [1]",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1500,
+      "completion_tokens": 307,
+      "total_tokens": 1807
+    }
+  },
+  "a35c5549337338b645b1d1c410680d538c6995bdb511461c4ab783ee4df0b115": {
+    "content": "{\"intent\":\"knowledge_question\",\"reason\":\"User is asking about company Wi-Fi policy details.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 303,
+      "completion_tokens": 83,
+      "total_tokens": 386
+    }
+  },
+  "919f99bf2dd0cd7cfb978b1b252beffe9f4e8a810786ce339ab9974983a9bfc7": {
+    "content": "Managed laptops should connect to the **CorpNet‑Secure** SSID, which requires **802.1X EAP‑TLS certificate‑based authentication**【1】.",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1494,
+      "completion_tokens": 203,
+      "total_tokens": 1697
+    }
+  },
+  "a7b9f5cef9652eff1733c14c7c555256863db7dd8e159fe6167805760f2e0888": {
+    "content": "{\"intent\":\"troubleshooting\",\"reason\":\"User is asking how to fix a certificate issue causing repeated login prompts.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 310,
+      "completion_tokens": 107,
+      "total_tokens": 417
+    }
+  },
+  "c52671b3768bb658786a07f7d7d3b0ebc9f1d023cb889cab7927f67aba6dd8a9": {
+    "content": "If CorpNet‑Secure keeps prompting you for a username and password, it usually means your device’s client certificate is expired or missing from the local keychain.  \nOpen the **Company Device Agent** and click **Sync Certificates** while your laptop is connected via Ethernet or a mobile hotspot. This will refresh or reinstall the certificate and should stop the repeated prompts. [1]",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1501,
+      "completion_tokens": 256,
+      "total_tokens": 1757
+    }
+  },
+  "4eabe824de208c1da0e4d69bfaebf80c507bfd4e9a25d46ed873f88858e2a7a7": {
+    "content": "{\"intent\":\"knowledge_question\",\"reason\":\"User is asking about specific company policy/procedure regarding connection types for Sync Certificates in Company Device Agent.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 303,
+      "completion_tokens": 113,
+      "total_tokens": 416
+    }
+  },
+  "eb6d7070c767f4e1aab908fdbf690fb06e2dd227e32b7ecd5cb5890f27c213d6": {
+    "content": "Sync Certificates can be run while the device is connected via **Ethernet** or a **mobile hotspot**【1】.",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1494,
+      "completion_tokens": 176,
+      "total_tokens": 1670
+    }
+  },
+  "f4ceb7fae4d9103d1dbfee5e30e7f4f401041d03fb45310065cdcd96698c7e78": {
+    "content": "{\"intent\":\"knowledge_question\",\"reason\":\"User is asking about the duration of a lockout, which is a policy-related question.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 296,
+      "completion_tokens": 141,
+      "total_tokens": 437
+    }
+  },
+  "3785809cf787126e2cd6c12c1c6cc3ce6bbf4e0bdb51d3dd810a8ed4164bde96": {
+    "content": "{\"rewritten_query\":\"How long does the account lockout after 5 consecutive failed sign-in attempts last?\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 209,
+      "completion_tokens": 175,
+      "total_tokens": 384
+    }
+  },
+  "4e7858f78b4b53183499eb5274ed6e1cc689415d121fa5b9fa845e54c6537b9e": {
+    "content": "The account lockout lasts 15 minutes. [1]",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1521,
+      "completion_tokens": 116,
+      "total_tokens": 1637
+    }
+  },
+  "1ee55ff06a68b8401b126334339567c26689599a7c7198563d5a6ad74ab5fd3f": {
+    "content": "Corporate SSO passwords must be at least 14 characters long and include a mix of uppercase letters, lowercase letters, digits, and symbols. [1]",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1438,
+      "completion_tokens": 210,
+      "total_tokens": 1648
+    }
+  },
+  "5628e6fc4a724a0ec2bae6751f800f8a043e1c5002caa8f44d3695518e9510da": {
+    "content": "ExampleCorp SSO passwords must be at least 14 characters long and combine uppercase letters, lowercase letters, digits, and symbols【1】.",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1439,
+      "completion_tokens": 188,
+      "total_tokens": 1627
+    }
+  },
+  "aff7a8ff3914577ffa66a3914500d67e283658b3de38d1f56fa4d457972bb6bf": {
+    "content": "Corporate passwords may **not** reuse any of the previous 12 credentials, contain the employee’s username, or match known leaked dictionary lists. These restrictions are explicitly stated in the password policy. [1]",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1431,
+      "completion_tokens": 231,
+      "total_tokens": 1662
+    }
+  },
+  "a45d87bcc1e9f5d9e5ff59dd7a9221203791b4a4f7ce508430d7fc9a4673f974": {
+    "content": "The policy explicitly states that passwords must not reuse any of the previous **12** credentials. [1]",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1435,
+      "completion_tokens": 119,
+      "total_tokens": 1554
+    }
+  },
+  "1cb336e642b6db0a8d822697013ed9ee8d9cce0dcc4d9459dd2c9eb295e543aa": {
+    "content": "Corporate laptops are not allowed to connect to the CorpNet‑Guest SSID. The runbook states that managed laptops using CorpNet‑Guest cannot reach internal Git repositories, ticket queues, or intranet wikis. Therefore the Git repositories fail to load because the laptop is on the Guest network, which blocks internal traffic. [1]",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1443,
+      "completion_tokens": 296,
+      "total_tokens": 1739
+    }
+  },
+  "dc7b05a416586ed091171cb408485330bd8f6a6339da48ac2425c7c1694324e9": {
+    "content": "Managed laptops must connect to the **CorpNet‑Secure** SSID, which requires **802.1X EAP‑TLS certificate authentication** [1].",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1437,
+      "completion_tokens": 164,
+      "total_tokens": 1601
+    }
+  },
+  "569947acf836ba7b6f27d6862a439d7d439a8580e1f0b9107e4cca3d9ef100d3": {
+    "content": "Your device’s client certificate may be expired or missing from the local keychain. Open the Company Device Agent and click **Sync Certificates** while connected via Ethernet or a mobile hotspot to refresh the certificate. [1]",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1444,
+      "completion_tokens": 228,
+      "total_tokens": 1672
+    }
+  },
+  "8f4c2634fb96ef59ae48798786a04274e37d551a2ee201617f1b3616ca5530ca": {
+    "content": "Sync Certificates in the Company Device Agent can be run while the device is connected via **Ethernet** or a **mobile hotspot**. The runbook specifically recommends using one of these two connection types for certificate synchronization. [1]",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1437,
+      "completion_tokens": 351,
+      "total_tokens": 1788
+    }
+  },
+  "10e199420caee9e31032c323726df784f823a3a8b333c12088f0ea7e48b98e3c": {
+    "content": "The account lockout lasts 15 minutes after 5 consecutive failed sign‑in attempts. [1]",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1464,
+      "completion_tokens": 113,
+      "total_tokens": 1577
+    }
+  }
+}

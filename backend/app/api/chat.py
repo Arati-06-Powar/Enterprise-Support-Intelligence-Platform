@@ -1,10 +1,10 @@
-"""Chat and conversation history endpoints backed by the LangGraph workflow."""
+"""Chat and conversation history endpoints with rate limiting, injection guard, and LangGraph."""
 
 import uuid
 from datetime import datetime
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -15,12 +15,11 @@ from app.database.models import Conversation, Message, User
 from app.database.session import get_db
 from app.llm.base import BaseLLM, LLMError, TokenUsage
 from app.llm.factory import get_llm_client
-from app.rag.service import (
-    CitationItem,
-    ConversationForbiddenError,
-    ConversationNotFoundError,
-)
+from app.rag.service import ConversationForbiddenError, ConversationNotFoundError
+from app.security.audit import extract_client_ip, record_audit_event
 from app.security.dependencies import get_current_user
+from app.security.injection import detect_direct_injection
+from app.security.rate_limit import rate_limiter
 
 router = APIRouter(prefix="/api", tags=["chat"])
 
@@ -41,7 +40,7 @@ class ChatResponse(BaseModel):
     abstained: bool
     intent: str
     retrieval_mode: str
-    citations: list[CitationItem]
+    citations: list[Any]
     rewritten_query: str | None = None
     ticket_info: dict[str, Any] | None = None
     approval_id: uuid.UUID | None = None
@@ -77,12 +76,55 @@ class ConversationDetailResponse(BaseModel):
 @router.post("/chat", response_model=ChatResponse)
 def chat(
     payload: ChatRequest,
+    request: Request,
     current_user: User = Depends(get_current_user),
     llm: BaseLLM = Depends(get_llm_client),
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ) -> ChatResponse:
-    """Process a user message through the stateful LangGraph support workflow."""
+    """Process a user message through security guards and the LangGraph workflow."""
+    client_ip = extract_client_ip(request)
+
+    if settings.rate_limit_enabled:
+        rl = rate_limiter.check_and_consume(
+            bucket="chat",
+            key=str(current_user.id),
+            limit=settings.chat_rate_limit_max_requests,
+            window_seconds=settings.chat_rate_limit_window_seconds,
+        )
+        if not rl.allowed:
+            record_audit_event(
+                db,
+                action="rate_limit.hit",
+                resource_type="endpoint",
+                resource_id="/api/chat",
+                user_id=current_user.id,
+                status="rate_limited",
+                ip=client_ip,
+                metadata={"retry_after_seconds": rl.retry_after_seconds},
+            )
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="Rate limit exceeded for chat requests. Please wait before retrying.",
+                headers={"Retry-After": str(rl.retry_after_seconds)},
+            )
+
+    if detect_direct_injection(payload.message):
+        record_audit_event(
+            db,
+            action="injection.blocked",
+            resource_type="chat",
+            resource_id=str(payload.conversation_id) if payload.conversation_id else None,
+            user_id=current_user.id,
+            status="blocked",
+            ip=client_ip,
+            metadata={"preview": payload.message[:120]},
+        )
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Request blocked by security policy.",
+        )
+
     try:
         result = run_support_graph_chat(
             db,
@@ -102,6 +144,33 @@ def chat(
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)
         ) from exc
+
+    if result.intent == "new_ticket" and result.ticket_info:
+        record_audit_event(
+            db,
+            action="ticket.create",
+            resource_type="ticket",
+            resource_id=str(result.ticket_info.get("id")),
+            user_id=current_user.id,
+            status="success",
+            ip=client_ip,
+            metadata={
+                "source": "chat",
+                "category": result.ticket_info.get("category"),
+                "priority": result.ticket_info.get("priority"),
+            },
+        )
+    elif result.approval_status == "pending" and result.approval_id:
+        record_audit_event(
+            db,
+            action="approval.requested",
+            resource_type="approval",
+            resource_id=str(result.approval_id),
+            user_id=current_user.id,
+            status="pending",
+            ip=client_ip,
+            metadata={"conversation_id": str(result.conversation_id)},
+        )
 
     return ChatResponse(**result.model_dump())
 

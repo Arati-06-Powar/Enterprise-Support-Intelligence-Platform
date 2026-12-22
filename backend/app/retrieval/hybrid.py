@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.config import Settings, get_settings
 from app.retrieval.reranker import rerank_results
 from app.retrieval.search import (
+    FtsQueryMode,
     RetrievalMode,
     SearchResult,
     _log_retrieval,
@@ -110,6 +111,7 @@ def hybrid_search(
     candidate_k: int | None = None,
     rrf_k: int | None = None,
     department: str | None = None,
+    fts_mode: FtsQueryMode | None = None,
     log_to_db: bool = True,
 ) -> list[SearchResult]:
     """Run ACL-filtered vector + keyword search and fuse rankings with RRF."""
@@ -134,6 +136,7 @@ def hybrid_search(
         user_id=user_id,
         top_k=resolved_candidate_k,
         department=department,
+        fts_mode=fts_mode,
         log_to_db=False,
     )
     fused = reciprocal_rank_fusion(
@@ -168,6 +171,7 @@ def hybrid_rerank_search(
     rrf_k: int | None = None,
     reranker_model: str | None = None,
     department: str | None = None,
+    fts_mode: FtsQueryMode | None = None,
     log_to_db: bool = True,
 ) -> list[SearchResult]:
     """Fuse ACL-filtered vector + keyword candidates via RRF, then cross-encoder rerank."""
@@ -187,6 +191,7 @@ def hybrid_rerank_search(
         candidate_k=resolved_candidate_k,
         rrf_k=rrf_k,
         department=department,
+        fts_mode=fts_mode,
         log_to_db=False,
     )
     reranked = rerank_results(
@@ -219,6 +224,7 @@ def retrieve(
     user_id: uuid.UUID | None = None,
     top_k: int | None = None,
     department: str | None = None,
+    fts_mode: FtsQueryMode | None = None,
     settings: Settings | None = None,
     log_to_db: bool = True,
 ) -> list[SearchResult]:
@@ -226,6 +232,7 @@ def retrieve(
     cfg = settings or get_settings()
     resolved_mode: RetrievalMode = mode or cfg.retrieval_mode
     resolved_top_k = top_k or cfg.rag_top_k
+    resolved_fts = fts_mode or cfg.fts_query_mode
 
     if resolved_mode == "vector":
         return vector_search(
@@ -245,6 +252,7 @@ def retrieve(
             user_id=user_id,
             top_k=resolved_top_k,
             department=department,
+            fts_mode=resolved_fts,
             log_to_db=log_to_db,
         )
     if resolved_mode == "hybrid":
@@ -257,6 +265,7 @@ def retrieve(
             candidate_k=cfg.hybrid_candidate_k,
             rrf_k=cfg.rrf_k,
             department=department,
+            fts_mode=resolved_fts,
             log_to_db=log_to_db,
         )
     if resolved_mode == "hybrid_rerank":
@@ -271,6 +280,7 @@ def retrieve(
             rrf_k=cfg.rrf_k,
             reranker_model=cfg.reranker_model,
             department=department,
+            fts_mode=resolved_fts,
             log_to_db=log_to_db,
         )
     raise ValueError(f"Unsupported retrieval mode '{resolved_mode}'")

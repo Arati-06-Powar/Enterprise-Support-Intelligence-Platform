@@ -56,8 +56,14 @@ SYNTHETIC_TEST_USERS: tuple[SeedUserSpec, ...] = (
 )
 
 
-def seed_users(db: Session) -> list[User]:
-    """Create missing synthetic test users idempotently and return all seeded rows."""
+def seed_users(db: Session, *, allow_non_dev: bool = False) -> list[User]:
+    """Create missing synthetic test users idempotently in development/test environments."""
+    settings = get_settings()
+    if not allow_non_dev and settings.app_env.strip().lower() not in {"development", "dev", "test"}:
+        raise RuntimeError(
+            f"Refusing to seed synthetic test accounts in '{settings.app_env}' environment."
+        )
+
     users: list[User] = []
     for spec in SYNTHETIC_TEST_USERS:
         existing = db.scalar(select(User).where(User.email == spec.email))

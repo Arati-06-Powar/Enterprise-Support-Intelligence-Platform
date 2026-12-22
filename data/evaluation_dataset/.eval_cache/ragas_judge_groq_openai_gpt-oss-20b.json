@@ -1,0 +1,522 @@
+{
+  "e77827537531768384b945ee3eba383ea7b2b2b58f7e369e2b49a21776ef554c": {
+    "content": "{\n  \"statements\": [\n    \"The responder could not find this in the available documents.\"\n  ]\n}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 434,
+      "completion_tokens": 320,
+      "total_tokens": 754
+    }
+  },
+  "e5b5b1439bc51d43ed32fb1017d8e54cf92c218c26141c29a31ffe92e39f4f5b": {
+    "content": "{\n  \"statements\": [\n    {\n      \"statement\": \"The responder could not find this in the available documents.\",\n      \"reason\": \"The context does not mention a responder or any statement about not finding something in the documents, so the claim cannot be inferred.\",\n      \"verdict\": 0\n    }\n  ]\n}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1977,
+      "completion_tokens": 386,
+      "total_tokens": 2363
+    }
+  },
+  "818deb614c52cc41324242eff972fe8e30ac364bd83c797d50a5258d0420e6da": {
+    "content": "{\n  \"question\": \"Where can I find information about the new policy?\",\n  \"noncommittal\": 1\n}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 417,
+      "completion_tokens": 560,
+      "total_tokens": 977
+    }
+  },
+  "ac87bfcd090ff7b9413f0e68602c2e6f59f2f4d90f1cbbf04c814e77424c6f2f": {
+    "content": "{\"reason\":\"The context directly states that corporate SSO passwords must be at least 14 characters long and include uppercase letters, lowercase letters, digits, and symbols, which matches the answer.\",\"verdict\":1}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1446,
+      "completion_tokens": 394,
+      "total_tokens": 1840
+    }
+  },
+  "6192600cfb903560da22963864695d5779f3d47e1c976f891b81820b9937ba8a": {
+    "content": "{\"reason\":\"The provided context discusses wireless network policies, certificate management, VPN troubleshooting, and network configuration, but it does not contain any information about corporate SSO password requirements such as minimum length or character mix. Therefore, the context was not useful in arriving at the given answer.\",\"verdict\":0}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1320,
+      "completion_tokens": 240,
+      "total_tokens": 1560
+    }
+  },
+  "54c546676cb3caa9112bafc025b2f7f1bcb220a6a9ee7170b00580d7f825cb7b": {
+    "content": "{\"reason\":\"The context does not contain any information about password length or character mix, so it was not useful in arriving at the answer.\",\"verdict\":0}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1268,
+      "completion_tokens": 256,
+      "total_tokens": 1524
+    }
+  },
+  "ee1287b67f40beb14ae8f2269dfa51ece801c7e7b5f275bfde77578e56f55389": {
+    "content": "{\n  \"classifications\": [\n    {\n      \"statement\": \"Corporate SSO passwords must be at least 14 characters and include uppercase letters, lowercase letters, digits, and symbols.\",\n      \"reason\": \"The context explicitly states that corporate SSO passwords must be at least 14 characters long and combine uppercase letters, lowercase letters, digits, and symbols.\",\n      \"attributed\": 1\n    }\n  ]\n}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 2044,
+      "completion_tokens": 436,
+      "total_tokens": 2480
+    }
+  },
+  "9af52b266b8ec191ec8eee62bc6bd5d32e2d00aeb1a19f615546d9e60513befc": {
+    "content": "{\"statements\":[\"The responder could not find this in the available documents.\"]}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 435,
+      "completion_tokens": 337,
+      "total_tokens": 772
+    }
+  },
+  "2a3b0313fb0c8337565bcb0c57a98be86d1b631a797be97d16fee82edafa55ae": {
+    "content": "{\"statements\":[{\"statement\":\"The responder could not find this in the available documents.\",\"reason\":\"The context does not mention a responder or any statement about searching documents, so the claim cannot be inferred from the provided text.\",\"verdict\":0}]}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1976,
+      "completion_tokens": 163,
+      "total_tokens": 2139
+    }
+  },
+  "da602655a57e021b295a5fc00169279a4f9151e424c6138a72332dcebaf57998": {
+    "content": "{\"reason\":\"The context explicitly states that Corporate SSO passwords must be at least 14 characters long and combine uppercase letters, lowercase letters, digits, and symbols, which directly matches the answer provided.\",\"verdict\":1}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1447,
+      "completion_tokens": 219,
+      "total_tokens": 1666
+    }
+  },
+  "d46072b1a2e729e89bdd99e362787a513498fd1f128b7a219e725dc9f3e6f5c8": {
+    "content": "{\"reason\":\"The provided context does not contain any information about password length or required character types for ExampleCorp SSO passwords, so it was not useful in arriving at the answer.\",\"verdict\":0}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1269,
+      "completion_tokens": 508,
+      "total_tokens": 1777
+    }
+  },
+  "31cbe21b043e580a33b0c339c4afb3e39a56585f1f721c6ae2df098fcc652aeb": {
+    "content": "{\"reason\":\"The context does not contain any information about password length or required character types for ExampleCorp SSO passwords, so it was not useful in arriving at the answer.\",\"verdict\":0}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1321,
+      "completion_tokens": 273,
+      "total_tokens": 1594
+    }
+  },
+  "ce19054ffb31a1761f70463d9565ccb818c68e7567f7de8e73865a06649b9ddf": {
+    "content": "{\n  \"classifications\": [\n    {\n      \"statement\": \"Corporate SSO passwords must be at least 14 characters and include uppercase letters, lowercase letters, digits, and symbols.\",\n      \"reason\": \"The context explicitly states that corporate SSO passwords must be at least 14 characters long and combine uppercase letters, lowercase letters, digits, and symbols.\",\n      \"attributed\": 1\n    }\n  ]\n}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 2044,
+      "completion_tokens": 421,
+      "total_tokens": 2465
+    }
+  },
+  "22a330e67ea7e76810c7a0d98c56a475b77c355b45411fa17f865c622dc9bc5b": {
+    "content": "{\n  \"statements\": [\n    \"The responder could not find this in the available documents.\"\n  ]\n}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 434,
+      "completion_tokens": 479,
+      "total_tokens": 913
+    }
+  },
+  "5b62528410504122a949eb86b1cebcddc40443a6fd6cf418fab988a4ea72dddc": {
+    "content": "{\"reason\":\"The context explicitly states that passwords must not reuse any of the previous 12 credentials, which directly addresses the question about reusing an old password from six changes ago. Therefore the context was useful in arriving at the answer.\",\"verdict\":1}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1444,
+      "completion_tokens": 280,
+      "total_tokens": 1724
+    }
+  },
+  "39abb6c2c3ff05f15a28521bcaaae7da3920cef7be5fa9a133ce955b26fc4995": {
+    "content": "{\"reason\":\"The provided context focuses on network connectivity, Wi‑Fi, VPN, and certificate management, but it does not contain any information about password reuse policies or the number of allowed changes. Therefore, it does not help in arriving at the answer regarding whether an old password can be reused.\",\"verdict\":0}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1318,
+      "completion_tokens": 247,
+      "total_tokens": 1565
+    }
+  },
+  "5d7a90d9ed4d33f1d9f455b67f879bdb3a4c0304a37592529b4b35b310c776b3": {
+    "content": "{\"reason\":\"The provided context is a synthetic HR policy document that discusses remote work, stipends, and general security practices such as encryption and VPN usage, but it does not contain any information about password reuse policies or requirements. Therefore, it does not contribute to arriving at the answer regarding whether an old password can be reused.\",\"verdict\":0}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1266,
+      "completion_tokens": 207,
+      "total_tokens": 1473
+    }
+  },
+  "513ff11b02f62203db9ed05fc502f5e3022cfd281832f1c646d0fe0416aa88f8": {
+    "content": "{\n  \"classifications\": [\n    {\n      \"statement\": \"You cannot reuse any of your previous 12 credentials, include your username, or use known leaked dictionary passwords.\",\n      \"reason\": \"The policy explicitly states that passwords must not reuse any of the previous 12 credentials, contain the employee username, or match known leaked dictionary lists.\",\n      \"attributed\": 1\n    }\n  ]\n}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 2042,
+      "completion_tokens": 335,
+      "total_tokens": 2377
+    }
+  },
+  "b62ebc64e1b3aa844d6aacc71307e3cb577b57d733d8c13b23f46daff31f9043": {
+    "content": "{\n  \"statements\": [\n    \"Re‑using any of the previous 12 credentials is prohibited inside a corporate password.\",\n    \"Containing the employee’s username is prohibited inside a corporate password.\",\n    \"Matching any known leaked dictionary list is prohibited inside a corporate password.\"\n  ]\n}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 476,
+      "completion_tokens": 581,
+      "total_tokens": 1057
+    }
+  },
+  "156a5ff7490abd9556e50fab5ba026117a62286b0e19025d20e9b6ac9e75ecf9": {
+    "content": "{\n  \"statements\": [\n    {\n      \"statement\": \"Re‑using any of the previous 12 credentials is prohibited inside a corporate password.\",\n      \"reason\": \"The policy explicitly states that passwords must not reuse any of the previous 12 credentials.\",\n      \"verdict\": 1\n    },\n    {\n      \"statement\": \"Containing the employee’s username is prohibited inside a corporate password.\",\n      \"reason\": \"The policy explicitly states that passwords must not contain the employee username.\",\n      \"verdict\": 1\n    },\n    {\n      \"statement\": \"Matching any known leaked dictionary list is prohibited inside a corporate password.\",\n      \"reason\": \"The policy explicitly states that passwords must not match known leaked dictionary lists.\",\n      \"verdict\": 1\n    }\n  ]\n}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 2012,
+      "completion_tokens": 833,
+      "total_tokens": 2845
+    }
+  },
+  "d036b2844940273819226846d8c2816f0d88e80ceb39f210662f074d74b39004": {
+    "content": "{\n  \"question\": \"What are the prohibited elements that may appear inside a corporate password?\",\n  \"noncommittal\": 0\n}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 466,
+      "completion_tokens": 246,
+      "total_tokens": 712
+    }
+  },
+  "5411ef05d1c53073efffa7f5dd11cf5f296d75468dad1217043c61adf43388d2": {
+    "content": "{\"reason\":\"The context explicitly states that passwords must not reuse any of the previous 12 credentials, contain the employee username, or match known leaked dictionary lists, which directly supports the answer provided.\",\"verdict\":1}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1437,
+      "completion_tokens": 256,
+      "total_tokens": 1693
+    }
+  },
+  "73097419db0c099af7118dc128305d2a4bc96d9559795c1a6c56cb40a6bcf692": {
+    "content": "{\"reason\":\"The provided context focuses on Wi‑Fi network access, VPN setup, and troubleshooting procedures, but it does not contain any information about corporate password policies or restrictions such as reusing credentials, including usernames, or using leaked dictionary passwords. Therefore, the context was not useful in arriving at the given answer.\",\"verdict\":0}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1311,
+      "completion_tokens": 237,
+      "total_tokens": 1548
+    }
+  },
+  "74789e0dbb4a7a361331ad9b82f52b911ee86911e06aa8958a02ed34b6c29ebb": {
+    "content": "{\"reason\":\"The provided context focuses on remote work policies, stipend details, and general security measures such as encryption and VPN usage, but it does not mention any specific password rules or prohibitions. Therefore, it does not contribute to deriving the answer about prohibited items in a corporate password.\",\"verdict\":0}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1259,
+      "completion_tokens": 227,
+      "total_tokens": 1486
+    }
+  },
+  "00660d47c39701c4890d372427409a3f9463952cce2528e383121cfb1fbf13c7": {
+    "content": "{\n  \"classifications\": [\n    {\n      \"statement\": \"You cannot reuse any of your previous 12 credentials, include your username, or use known leaked dictionary passwords.\",\n      \"reason\": \"The policy text explicitly states that passwords must not reuse any of the previous 12 credentials, contain the employee username, or match known leaked dictionary lists.\",\n      \"attributed\": 1\n    }\n  ]\n}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 2035,
+      "completion_tokens": 524,
+      "total_tokens": 2559
+    }
+  },
+  "cd1610dfd573a7e2b150f4c6a0737f509245a8bbc0cb4b6b1477946b4021191d": {
+    "content": "{\n  \"statements\": [\n    \"The policy specifies that passwords must not reuse any of the previous 12 credentials.\"\n  ]\n}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 441,
+      "completion_tokens": 497,
+      "total_tokens": 938
+    }
+  },
+  "4813e41826aa881893c1130d29e85a1d791853f9ecb27b67a7ff2f5a04d01831": {
+    "content": "{\"statements\":[{\"statement\":\"The policy specifies that passwords must not reuse any of the previous 12 credentials.\",\"reason\":\"The context explicitly states that passwords must not reuse any of the previous 12 credentials.\",\"verdict\":1}]}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1982,
+      "completion_tokens": 184,
+      "total_tokens": 2166
+    }
+  },
+  "eb586b59c56cf629674fa280ce5ab37379ddbc74a379395b2ba84cdc30ac0bf6": {
+    "content": "{\"question\":\"According to the policy, how many previous credentials must not be reused when setting a new password?\",\"noncommittal\":0}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 427,
+      "completion_tokens": 314,
+      "total_tokens": 741
+    }
+  },
+  "a69489b82d839bdecd4d4d18cf1519c4fcf4d5b9e2264a0b6506e2db17b9be6f": {
+    "content": "{\"reason\":\"The context explicitly states that passwords must not reuse any of the previous 12 credentials, which directly answers the question about how many prior credentials are blocked from reuse.\",\"verdict\":1}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1441,
+      "completion_tokens": 271,
+      "total_tokens": 1712
+    }
+  },
+  "23ce3032639e7678a2dc5cef4d0376f11776a48f965ef5d493f1fefb5b30821a": {
+    "content": "{\"reason\":\"The context does not contain any information about password reuse rules or the number of prior credentials that are blocked. Therefore it was not useful in arriving at the answer.\",\"verdict\":0}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1315,
+      "completion_tokens": 275,
+      "total_tokens": 1590
+    }
+  },
+  "0d676b85f92178f043bfc30012f36de9bc6746ae3740934596ff56c3535f5bd8": {
+    "content": "{\"reason\":\"The provided context discusses HR policies, remote work guidelines, and expense procedures, but it does not contain any information about password rules or the number of prior credentials that are blocked from reuse. Therefore, the context was not useful in arriving at the given answer.\",\"verdict\":0}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1263,
+      "completion_tokens": 250,
+      "total_tokens": 1513
+    }
+  },
+  "2c1c17d9e69acb2586bc1675aea3669f6e2f2777effda6e5768f5804e8c66887": {
+    "content": "{\n  \"classifications\": [\n    {\n      \"statement\": \"You cannot reuse any of your previous 12 credentials, include your username, or use known leaked dictionary passwords.\",\n      \"reason\": \"The context explicitly states that passwords must not reuse any of the previous 12 credentials, contain the employee username, or match known leaked dictionary lists.\",\n      \"attributed\": 1\n    }\n  ]\n}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 2039,
+      "completion_tokens": 577,
+      "total_tokens": 2616
+    }
+  },
+  "2740db09a4c01e3d537bf42979b114fdce3733ac2c31d88ee52b9288fc05a115": {
+    "content": "{\n  \"statements\": [\n    \"Internal Git repositories are not reachable when a corporate laptop is connected to the CorpNet‑Guest network.\",\n    \"The runbook states managed laptops attempting to use CorpNet‑Guest cannot reach internal Git repositories.\",\n    \"The runbook states managed laptops attempting to use CorpNet‑Guest cannot reach ticket queues.\",\n    \"The runbook states managed laptops attempting to use CorpNet‑Guest cannot reach intranet wikis.\",\n    \"To access internal Git repositories, ticket queues, and intranet wikis, a corporate laptop must connect to the CorpNet‑Secure SSID.\",\n    \"The CorpNet‑Secure SSID is provisioned for managed devices with 802.1X EAP‑TLS certificates.\"\n  ]\n}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 525,
+      "completion_tokens": 1320,
+      "total_tokens": 1845
+    }
+  },
+  "d472200f3a33f898779e6351fd7b348f323a5910d6543cc5b8f34996fd6065d0": {
+    "content": "{\"statements\":[{\"statement\":\"Internal Git repositories are not reachable when a corporate laptop is connected to the CorpNet‑Guest network.\",\"reason\":\"The context explicitly states that managed laptops attempting to use CorpNet‑Guest cannot reach internal Git repositories.\",\"verdict\":1},{\"statement\":\"The runbook states managed laptops attempting to use CorpNet‑Guest cannot reach internal Git repositories.\",\"reason\":\"The context directly mentions that managed laptops attempting to use CorpNet‑Guest cannot reach internal Git repositories.\",\"verdict\":1},{\"statement\":\"The runbook states managed laptops attempting to use CorpNet‑Guest cannot reach ticket queues.\",\"reason\":\"The context directly mentions that managed laptops attempting to use CorpNet‑Guest cannot reach ticket queues.\",\"verdict\":1},{\"statement\":\"The runbook states managed laptops attempting to use CorpNet‑Guest cannot reach intranet wikis.\",\"reason\":\"The context directly mentions that managed laptops attempting to use CorpNet‑Guest cannot reach intranet wikis.\",\"verdict\":1},{\"statement\":\"To access internal Git repositories, ticket queues, and intranet wikis, a corporate laptop must connect to the CorpNet‑Secure SSID.\",\"reason\":\"The context states that managed laptops cannot reach those resources on CorpNet‑Guest, implying that connecting to CorpNet‑Secure is required to access them.\",\"verdict\":1},{\"statement\":\"The CorpNet‑Secure SSID is provisioned for managed devices with 802.1X EAP‑TLS certificates.\",\"reason\":\"The context explicitly says CorpNet‑Secure is for managed laptops using 802.1X EAP‑TLS certificates.\",\"verdict\":1}]}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 2107,
+      "completion_tokens": 1432,
+      "total_tokens": 3539
+    }
+  },
+  "7876388350bae90eda73499a77381ba1b74ecf2b9de6865a5c18817ed4bd3aa1": {
+    "content": "{\n  \"question\": \"Why can't internal Git repositories be accessed from a corporate laptop on the CorpNet-Guest network?\",\n  \"noncommittal\": 0\n}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 503,
+      "completion_tokens": 348,
+      "total_tokens": 851
+    }
+  },
+  "0a4cee9ba5edef42158b11bfc8fa4fa1b1840f8aaa70aa707a113a5ea0f88483": {
+    "content": "{\"reason\":\"The context explicitly states that managed laptops using CorpNet-Guest cannot reach internal Git repositories, ticket queues, or intranet wikis, which directly explains the failure described in the question. Therefore the context was useful in arriving at the answer.\",\"verdict\":1}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1346,
+      "completion_tokens": 338,
+      "total_tokens": 1684
+    }
+  },
+  "0c897ed12a88e6700691a18c7446ea9c54476b4799b2def031934a962bd45e4e": {
+    "content": "{\"reason\":\"The provided policy document focuses on password complexity, MFA requirements, and account management, but it does not mention network names such as CorpNet-Guest or CorpNet-Secure, nor does it discuss internal Git repositories or network access restrictions. Therefore, the context does not contribute to the answer about why internal Git repositories fail to load after connecting to CorpNet-Guest.\",\"verdict\":0}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1472,
+      "completion_tokens": 294,
+      "total_tokens": 1766
+    }
+  },
+  "5dcfbdf926799dce2505e05ed69071a19b718429927a521f5534c8f0d3e0b7ed": {
+    "content": "{\"reason\":\"The provided context is a synthetic HR policy document that discusses remote work, stipends, and general laptop security practices, but it does not mention CorpNet-Guest, CorpNet-Secure, 802.1X EAP‑TLS certificates, or internal Git repositories. Therefore, it does not provide information that would help explain why connecting a corporate laptop to CorpNet-Guest prevents access to internal Git. The context is not useful for arriving at the given answer.\",\"verdict\":0}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1294,
+      "completion_tokens": 295,
+      "total_tokens": 1589
+    }
+  },
+  "014622cb06ca41ec15a0e8d2422df47ab32514cd5ef53e5c03d6f373b1d03cdb": {
+    "content": "{\n  \"classifications\": [\n    {\n      \"statement\": \"Managed laptops use CorpNet-Secure with 802.1X EAP-TLS certificates; CorpNet-Guest is for personal devices/visitors and cannot reach internal Git, ticket queues, or intranet wikis.\",\n      \"reason\": \"The context explicitly states that managed laptops use CorpNet-Secure with 802.1X EAP-TLS certificates and that CorpNet-Guest cannot reach internal Git, ticket queues, or intranet wikis.\",\n      \"attributed\": 1\n    }\n  ]\n}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 2070,
+      "completion_tokens": 641,
+      "total_tokens": 2711
+    }
+  },
+  "8fe82e939ba933594726230ae77f01bbcc0af23e87e8bf2c589059739c57e6ff": {
+    "content": "{\n  \"statements\": [\n    \"Corporate SSO passwords must be at least 14 characters long.\",\n    \"Corporate SSO passwords must include a mix of uppercase letters.\",\n    \"Corporate SSO passwords must include a mix of lowercase letters.\",\n    \"Corporate SSO passwords must include a mix of digits.\",\n    \"Corporate SSO passwords must include a mix of symbols.\"\n  ]\n}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 455,
+      "completion_tokens": 478,
+      "total_tokens": 933
+    }
+  },
+  "6ce955b383d6a4a105e58a2621b11f63214d2d1e80ff97195123e2ad0a42ffc6": {
+    "content": "{\n  \"statements\": [\n    {\n      \"statement\": \"Corporate SSO passwords must be at least 14 characters long.\",\n      \"reason\": \"The context explicitly states that Corporate SSO passwords must be at least 14 characters long.\",\n      \"verdict\": 1\n    },\n    {\n      \"statement\": \"Corporate SSO passwords must include a mix of uppercase letters.\",\n      \"reason\": \"The context explicitly states that Corporate SSO passwords must combine uppercase letters, lowercase letters, digits, and symbols.\",\n      \"verdict\": 1\n    },\n    {\n      \"statement\": \"Corporate SSO passwords must include a mix of lowercase letters.\",\n      \"reason\": \"The context explicitly states that Corporate SSO passwords must combine uppercase letters, lowercase letters, digits, and symbols.\",\n      \"verdict\": 1\n    },\n    {\n      \"statement\": \"Corporate SSO passwords must include a mix of digits.\",\n      \"reason\": \"The context explicitly states that Corporate SSO passwords must combine uppercase letters, lowercase letters, digits, and symbols.\",\n      \"verdict\": 1\n    },\n    {\n      \"statement\": \"Corporate SSO passwords must include a mix of symbols.\",\n      \"reason\": \"The context explicitly states that Corporate SSO passwords must combine uppercase letters, lowercase letters, digits, and symbols.\",\n      \"verdict\": 1\n    }\n  ]\n}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 2033,
+      "completion_tokens": 505,
+      "total_tokens": 2538
+    }
+  },
+  "bfdfc0a51f20534336981150a9336d47dc6ef79db257c65e86667951fe0a60f0": {
+    "content": "{\n  \"question\": \"What are the requirements for corporate SSO passwords?\",\n  \"noncommittal\": 0\n}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 438,
+      "completion_tokens": 266,
+      "total_tokens": 704
+    }
+  },
+  "34cc5ceacfd74b8c1937faa6673d364825f884e3e4747747ff86fa87be90bc48": {
+    "content": "{\n  \"statements\": [\n    \"Corporate passwords may not reuse any of the previous 12 credentials.\",\n    \"Corporate passwords may not contain the employee’s username.\",\n    \"Corporate passwords may not match known leaked dictionary lists.\",\n    \"The restrictions on corporate passwords are explicitly stated in the password policy.\"\n  ]\n}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 458,
+      "completion_tokens": 890,
+      "total_tokens": 1348
+    }
+  },
+  "c7e88c738fa6e17312f0028a954a89b45005cd038e6c60667dcf0e336c563580": {
+    "content": "{\n  \"statements\": [\n    {\n      \"statement\": \"Corporate passwords may not reuse any of the previous 12 credentials.\",\n      \"reason\": \"The policy explicitly states that passwords must not reuse any of the previous 12 credentials.\",\n      \"verdict\": 1\n    },\n    {\n      \"statement\": \"Corporate passwords may not contain the employee’s username.\",\n      \"reason\": \"The policy explicitly states that passwords must not contain the employee username.\",\n      \"verdict\": 1\n    },\n    {\n      \"statement\": \"Corporate passwords may not match known leaked dictionary lists.\",\n      \"reason\": \"The policy explicitly states that passwords must not match known leaked dictionary lists.\",\n      \"verdict\": 1\n    },\n    {\n      \"statement\": \"The restrictions on corporate passwords are explicitly stated in the password policy.\",\n      \"reason\": \"The policy text explicitly lists the password restrictions, confirming that they are stated in the password policy.\",\n      \"verdict\": 1\n    }\n  ]\n}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 2018,
+      "completion_tokens": 603,
+      "total_tokens": 2621
+    }
+  },
+  "c1f92cb007cd89f9ba8f571d8e76f0227f02fc3513e2a4e794054bfcd1d0d59e": {
+    "content": "",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 448,
+      "completion_tokens": 2048,
+      "total_tokens": 2496
+    }
+  },
+  "c8d1582905969deda734e9ee26c6d5499e61233a6b19cdf204e1b35c8ad951a7": {
+    "content": "{\"text\":\"{\\\"question\\\": \\\"Corporate passwords may not reuse any of the previous 12 credentials, contain the employee’s username, or match known leaked dictionary lists. These restrictions are explicitly stated in the password policy. [1]\\\", \\\"noncommittal\\\": 0}\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 613,
+      "completion_tokens": 1379,
+      "total_tokens": 1992
+    }
+  },
+  "96531a25f394abfce992b121033411db55ce1491734577ab260be4596a2c4586": {
+    "content": "{\n  \"statements\": [\n    \"The policy explicitly states that passwords must not reuse any of the previous 12 credentials.\"\n  ]\n}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 442,
+      "completion_tokens": 493,
+      "total_tokens": 935
+    }
+  },
+  "134fe8e3422aa1cda89b0e43fcbc0fba233bdb8e63929fc0e54a75d7c95823fc": {
+    "content": "{\"statements\":[{\"statement\":\"The policy explicitly states that passwords must not reuse any of the previous 12 credentials.\",\"reason\":\"The policy text explicitly states that passwords must not reuse any of the previous 12 credentials.\",\"verdict\":1}]}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1983,
+      "completion_tokens": 244,
+      "total_tokens": 2227
+    }
+  },
+  "77cd7d9e7f9c4ec1bc96c025d73671b0f40103400bdb419e249c9b21ac781b62": {
+    "content": "{\n  \"question\": \"How many previous credentials must not be reused according to the policy?\",\n  \"noncommittal\": 0\n}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 428,
+      "completion_tokens": 272,
+      "total_tokens": 700
+    }
+  },
+  "1f46dc0d930f59addc1098e3c0c017559314ed5a46d9c83b36cedf9538d05ca9": {
+    "content": "{\n  \"statements\": [\n    \"Corporate laptops are not allowed to connect to the CorpNet‑Guest SSID.\",\n    \"The runbook states that managed laptops using CorpNet‑Guest cannot reach internal Git repositories.\",\n    \"The runbook states that managed laptops using CorpNet‑Guest cannot reach ticket queues.\",\n    \"The runbook states that managed laptops using CorpNet‑Guest cannot reach intranet wikis.\",\n    \"The Git repositories fail to load because the laptop is on the Guest network.\",\n    \"The Guest network blocks internal traffic.\"\n  ]\n}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 496,
+      "completion_tokens": 1277,
+      "total_tokens": 1773
+    }
+  },
+  "b8fa33afe898b7d95454ea5ff2591750d8466345fb81c5909804a54cfb591d26": {
+    "content": "{\n  \"statements\": [\n    {\n      \"statement\": \"Corporate laptops are not allowed to connect to the CorpNet‑Guest SSID.\",\n      \"reason\": \"The context states that managed laptops attempting to use CorpNet-Guest cannot reach internal resources, but it does not explicitly prohibit connecting to the Guest SSID. Therefore, the statement cannot be directly inferred.\",\n      \"verdict\": 0\n    },\n    {\n      \"statement\": \"The runbook states that managed laptops using CorpNet‑Guest cannot reach internal Git repositories.\",\n      \"reason\": \"The context explicitly says that managed laptops attempting to use CorpNet-Guest cannot reach internal Git repositories.\",\n      \"verdict\": 1\n    },\n    {\n      \"statement\": \"The runbook states that managed laptops using CorpNet‑Guest cannot reach ticket queues.\",\n      \"reason\": \"The context explicitly says that managed laptops attempting to use CorpNet-Guest cannot reach ticket queues.\",\n      \"verdict\": 1\n    },\n    {\n      \"statement\": \"The runbook states that managed laptops using CorpNet‑Guest cannot reach intranet wikis.\",\n      \"reason\": \"The context explicitly says that managed laptops attempting to use CorpNet-Guest cannot reach intranet wikis.\",\n      \"verdict\": 1\n    },\n    {\n      \"statement\": \"The Git repositories fail to load because the laptop is on the Guest network.\",\n      \"reason\": \"The context indicates that managed laptops on CorpNet-Guest cannot reach internal Git repositories, implying that Git repositories would fail to load when the laptop is on the Guest network.\",\n      \"verdict\": 1\n    },\n    {\n      \"statement\": \"The Guest network blocks internal traffic.\",\n      \"reason\": \"The context only specifies that managed laptops on CorpNet-Guest cannot reach internal resources; it does not state that the Guest network blocks internal traffic for all devices. Thus, the statement cannot be directly inferred.\",\n      \"verdict\": 0\n    }\n  ]\n}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 2068,
+      "completion_tokens": 1560,
+      "total_tokens": 3628
+    }
+  },
+  "82fe1efc839303301af1dd66219543c317a93a91451e0d04e643d6420d9c2132": {
+    "content": "{\n  \"question\": \"Why are the Git repositories failing to load on corporate laptops?\",\n  \"noncommittal\": 0\n}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 474,
+      "completion_tokens": 334,
+      "total_tokens": 808
+    }
+  }
+}

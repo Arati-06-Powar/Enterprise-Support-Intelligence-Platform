@@ -1,0 +1,9 @@
+config,mode,fts_mode,recall_at_1,recall_at_3,recall_at_5,mrr,unauth_count,mean_latency_ms,p95_latency_ms
+vector_plain,vector,plain,0.9318,1.0,1.0,0.9659,0,24.8,60.17
+keyword_plain,keyword,plain,0.0682,0.0682,0.0682,0.0682,0,3.74,5.8
+keyword_websearch,keyword,websearch,0.0909,0.0909,0.0909,0.0909,0,2.29,3.15
+keyword_or,keyword,or,0.9773,1.0,1.0,0.9886,0,3.65,4.84
+hybrid_plain,hybrid,plain,0.9773,1.0,1.0,0.9886,0,20.95,23.35
+hybrid_or,hybrid,or,0.9545,1.0,1.0,0.9773,0,20.56,23.87
+hybrid_rerank_plain,hybrid_rerank,plain,1.0,1.0,1.0,1.0,0,489.98,649.11
+hybrid_rerank_or,hybrid_rerank,or,1.0,1.0,1.0,1.0,0,534.43,750.12
