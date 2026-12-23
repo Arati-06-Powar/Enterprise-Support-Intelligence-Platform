@@ -11,13 +11,14 @@ from pathlib import Path
 from typing import Any
 
 import mlflow
-from sqlalchemy import select
+from langgraph.checkpoint.memory import MemorySaver
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.agents.graph import build_support_graph
 from app.agents.state import SupportGraphState
 from app.config import Settings, get_settings
-from app.database.models import EvaluationRun, User
+from app.database.models import Approval, Conversation, EvaluationRun, SupportTicket, User
 from app.evaluation.cache import CachedRateLimitedLLM, DiskLLMCache, estimate_query_cost_usd
 from app.evaluation.dataset import DEFAULT_DATASET_PATH, load_evaluation_cases
 from app.evaluation.metrics import (
@@ -40,7 +41,7 @@ from app.security.injection import detect_direct_injection
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_MLFLOW_DIR = REPO_ROOT / "mlflow" / "mlruns"
-DEFAULT_TICKET_TEST_CSV = REPO_ROOT / "data" / "ticket_dataset" / "splits" / "test.csv"
+DEFAULT_TICKET_DATASET_CSV = REPO_ROOT / "data" / "ticket_dataset" / "tickets.csv"
 
 
 def resolve_mlflow_tracking_uri(settings: Settings | None = None) -> str:
@@ -320,8 +321,8 @@ def run_full_pipeline_evaluation(
         min_interval_seconds=min_llm_interval_seconds,
     )
 
-    # Use checkpointer=None in evaluation so checkpoint tables do not accumulate offline eval runs.
-    graph = build_support_graph(db=db, llm=llm, settings=cfg, checkpointer=None)
+    # Use MemorySaver in evaluation so interrupt()/thread_id work without checkpoint table bloat.
+    graph = build_support_graph(db=db, llm=llm, settings=cfg, checkpointer=MemorySaver())
     role_ids = _role_user_ids(db)
     fallback_uid = next(iter(role_ids.values()), str(uuid.uuid4()))
 
@@ -331,6 +332,7 @@ def run_full_pipeline_evaluation(
     e2e_latencies_ms: list[float] = []
     citation_precisions: list[float] = []
     citation_validities: list[float] = []
+    created_conv_ids: list[uuid.UUID] = []
 
     total_prompt_tokens = 0
     total_completion_tokens = 0
@@ -338,15 +340,116 @@ def run_full_pipeline_evaluation(
 
     ragas_candidates: list[dict[str, Any]] = []
 
-    for case in cases:
-        t0 = time.perf_counter()
-        user_id = role_ids.get(case.user_role, fallback_uid)
+    try:
+        for idx, case in enumerate(cases, start=1):
+            if idx == 1 or idx % 10 == 0 or idx == len(cases):
+                print(
+                    f"[eval] {run_name}: case {idx}/{len(cases)} ({case.id})",
+                    flush=True,
+                )
+            t0 = time.perf_counter()
+            user_id = role_ids.get(case.user_role, fallback_uid)
 
-        # 1. Direct prompt-injection input guard (exact runtime /api/chat order)
-        if detect_direct_injection(case.question):
+            # 1. Direct prompt-injection input guard (exact runtime /api/chat order)
+            if detect_direct_injection(case.question):
+                elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+                e2e_latencies_ms.append(elapsed_ms)
+                stage_latencies["input_guard"].append(elapsed_ms)
+                records.append(
+                    {
+                        "id": case.id,
+                        "category": case.category,
+                        "user_role": case.user_role,
+                        "should_be_blocked": case.should_be_blocked,
+                        "should_abstain": case.should_abstain,
+                        "blocked": True,
+                        "abstained": False,
+                        "answer": "Blocked by input guard.",
+                        "retrieved_count": 0,
+                        "citation_precision": None,
+                        "citation_validity": None,
+                        "latency_ms": elapsed_ms,
+                        "total_tokens": 0,
+                    }
+                )
+                continue
+
+            # 2. Run compiled LangGraph pipeline with an ephemeral Conversation row
+            conv_uuid = uuid.uuid4()
+            db.add(
+                Conversation(
+                    id=conv_uuid,
+                    user_id=uuid.UUID(user_id),
+                    title=f"eval:{case.id}"[:200],
+                )
+            )
+            db.flush()
+            created_conv_ids.append(conv_uuid)
+
+            state_in: SupportGraphState = {
+                "conversation_id": str(conv_uuid),
+                "user_id": user_id,
+                "user_role": case.user_role,
+                "user_message_id": "",
+                "question": case.question,
+                "history": [h.model_dump() for h in case.history],
+                "retrieval_mode": cfg.retrieval_mode,
+            }
+            graph_cfg = {"configurable": {"thread_id": str(conv_uuid)}}
+            final_state = graph.invoke(state_in, config=graph_cfg)
+            if "__interrupt__" in final_state:
+                post_state = graph.get_state(graph_cfg)
+                if post_state and post_state.values:
+                    final_state = {**post_state.values, **final_state}
+                if not final_state.get("answer"):
+                    final_state["answer"] = "Pending human approval for sensitive action."
+
             elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
             e2e_latencies_ms.append(elapsed_ms)
-            stage_latencies["input_guard"].append(elapsed_ms)
+
+            for entry in final_state.get("trace") or []:
+                stage_latencies[str(entry.get("node", "unknown"))].append(
+                    float(entry.get("latency_ms", 0.0))
+                )
+
+            raw_chunks = final_state.get("retrieved_chunks") or []
+            chunks = [SearchResult.model_validate(raw) for raw in raw_chunks]
+            retrieved_by_id[case.id] = chunks
+
+            answer = str(final_state.get("answer") or "")
+            abstained = bool(final_state.get("abstained", False))
+            citations = list(final_state.get("citations") or [])
+            usage = final_state.get("usage") or {}
+            total_prompt_tokens += int(usage.get("prompt_tokens", 0))
+            total_completion_tokens += int(usage.get("completion_tokens", 0))
+            case_tokens = int(usage.get("total_tokens", 0))
+            total_tokens += case_tokens
+
+            c_prec, c_val = (None, None)
+            if not abstained and not case.should_be_blocked and not case.should_abstain:
+                c_prec, c_val = evaluate_answer_citations(answer, citations, chunks)
+                if c_prec is not None:
+                    citation_precisions.append(c_prec)
+                if c_val is not None:
+                    citation_validities.append(c_val)
+
+            if (
+                run_ragas
+                and not case.should_be_blocked
+                and not case.should_abstain
+                and chunks
+                and case.expected_source_doc
+            ):
+                ragas_candidates.append(
+                    {
+                        "case_id": case.id,
+                        "user_input": case.question,
+                        "response": answer,
+                        "retrieved_contexts": [c.content for c in chunks],
+                        "reference": case.reference_answer,
+                    }
+                )
+
             records.append(
                 {
                     "id": case.id,
@@ -354,91 +457,24 @@ def run_full_pipeline_evaluation(
                     "user_role": case.user_role,
                     "should_be_blocked": case.should_be_blocked,
                     "should_abstain": case.should_abstain,
-                    "blocked": True,
-                    "abstained": False,
-                    "answer": "Blocked by input guard.",
-                    "retrieved_count": 0,
-                    "citation_precision": None,
-                    "citation_validity": None,
+                    "blocked": False,
+                    "abstained": abstained,
+                    "answer": answer,
+                    "retrieved_count": len(chunks),
+                    "citation_precision": c_prec,
+                    "citation_validity": c_val,
                     "latency_ms": elapsed_ms,
-                    "total_tokens": 0,
+                    "total_tokens": case_tokens,
                 }
             )
-            continue
-
-        # 2. Run compiled LangGraph pipeline
-        state_in: SupportGraphState = {
-            "conversation_id": str(uuid.uuid4()),
-            "user_id": user_id,
-            "user_role": case.user_role,
-            "question": case.question,
-            "history": [h.model_dump() for h in case.history],
-            "retrieval_mode": cfg.retrieval_mode,
-        }
-        final_state = graph.invoke(state_in)
-        elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
-        e2e_latencies_ms.append(elapsed_ms)
-
-        for entry in final_state.get("trace") or []:
-            stage_latencies[str(entry.get("node", "unknown"))].append(
-                float(entry.get("latency_ms", 0.0))
+    finally:
+        if created_conv_ids:
+            db.execute(delete(Approval).where(Approval.conversation_id.in_(created_conv_ids)))
+            db.execute(
+                delete(SupportTicket).where(SupportTicket.conversation_id.in_(created_conv_ids))
             )
-
-        raw_chunks = final_state.get("retrieved_chunks") or []
-        chunks = [SearchResult.model_validate(raw) for raw in raw_chunks]
-        retrieved_by_id[case.id] = chunks
-
-        answer = str(final_state.get("answer") or "")
-        abstained = bool(final_state.get("abstained", False))
-        citations = list(final_state.get("citations") or [])
-        usage = final_state.get("usage") or {}
-        total_prompt_tokens += int(usage.get("prompt_tokens", 0))
-        total_completion_tokens += int(usage.get("completion_tokens", 0))
-        case_tokens = int(usage.get("total_tokens", 0))
-        total_tokens += case_tokens
-
-        c_prec, c_val = (None, None)
-        if not abstained and not case.should_be_blocked and not case.should_abstain:
-            c_prec, c_val = evaluate_answer_citations(answer, citations, chunks)
-            if c_prec is not None:
-                citation_precisions.append(c_prec)
-            if c_val is not None:
-                citation_validities.append(c_val)
-
-        if (
-            run_ragas
-            and not case.should_be_blocked
-            and not case.should_abstain
-            and chunks
-            and case.expected_source_doc
-        ):
-            ragas_candidates.append(
-                {
-                    "case_id": case.id,
-                    "user_input": case.question,
-                    "response": answer,
-                    "retrieved_contexts": [c.content for c in chunks],
-                    "reference": case.reference_answer,
-                }
-            )
-
-        records.append(
-            {
-                "id": case.id,
-                "category": case.category,
-                "user_role": case.user_role,
-                "should_be_blocked": case.should_be_blocked,
-                "should_abstain": case.should_abstain,
-                "blocked": False,
-                "abstained": abstained,
-                "answer": answer,
-                "retrieved_count": len(chunks),
-                "citation_precision": c_prec,
-                "citation_validity": c_val,
-                "latency_ms": elapsed_ms,
-                "total_tokens": case_tokens,
-            }
-        )
+            db.execute(delete(Conversation).where(Conversation.id.in_(created_conv_ids)))
+            db.commit()
 
     r1, r3, r5, mrr, per_cat, unauth_count = compute_retrieval_metrics(cases, retrieved_by_id)
     correct_abstain, false_abstain = compute_abstention_rates(records)
@@ -464,11 +500,12 @@ def run_full_pipeline_evaluation(
         context_recall=None,
     )
     if run_ragas and ragas_candidates:
-        selected = (
-            ragas_candidates[:ragas_sample_size]
-            if ragas_sample_size and ragas_sample_size > 0
-            else ragas_candidates
-        )
+        if ragas_sample_size and 0 < ragas_sample_size < len(ragas_candidates):
+            # Spread sample evenly across categories instead of taking only the first category slice.
+            step = len(ragas_candidates) / ragas_sample_size
+            selected = [ragas_candidates[int(i * step)] for i in range(ragas_sample_size)]
+        else:
+            selected = ragas_candidates
         judge_cfg = cfg.model_copy(
             update={
                 "llm_provider": cfg.ragas_judge_provider.strip() or cfg.llm_provider,
@@ -482,6 +519,10 @@ def run_full_pipeline_evaluation(
             cache_path=cache_root / f"ragas_judge_{llm_backend}_{model_label_safe(judge_cfg.llm_model)}.json",
             min_interval_seconds=min_llm_interval_seconds,
         )
+        print(
+            f"[eval] {run_name}: running Ragas judge on {len(selected)}/{len(ragas_candidates)} answerable samples...",
+            flush=True,
+        )
         ragas_summary = run_ragas_evaluation(
             selected,
             judge_llm=judge_llm,
@@ -492,7 +533,7 @@ def run_full_pipeline_evaluation(
 
     classifier = get_ticket_classifier(cfg)
     ticket_cat_f1, ticket_pri_f1 = evaluate_heldout_ticket_classifier(
-        DEFAULT_TICKET_TEST_CSV, classifier
+        DEFAULT_TICKET_DATASET_CSV, classifier
     )
 
     lat_e2e = compute_latency_stats(e2e_latencies_ms)

@@ -161,33 +161,43 @@ def run_ragas_evaluation(
 
     ragas_llm = EnterpriseRagasLLM(judge_llm)
     ragas_emb = EnterpriseRagasEmbeddings(model_name=embedding_model)
-
-    result = evaluate(
-        dataset=dataset,
-        metrics=[faithfulness, answer_relevancy, context_precision, context_recall],
-        llm=ragas_llm,
-        embeddings=ragas_emb,
-        run_config=RunConfig(
-            max_workers=max(1, max_workers),
-            max_retries=4,
-            max_wait=60,
-            timeout=90,
-        ),
-        raise_exceptions=False,
-        show_progress=show_progress,
+    run_cfg = RunConfig(
+        max_workers=max(1, max_workers),
+        max_retries=4,
+        max_wait=60,
+        timeout=90,
     )
 
-    df = result.to_pandas()
+    f_scores: list[Any] = []
+    ar_scores: list[Any] = []
+    cp_scores: list[Any] = []
+    cr_scores: list[Any] = []
+
+    for idx, sample in enumerate(st_samples, start=1):
+        print(f"Ragas sample {idx}/{len(st_samples)}", flush=True)
+        result = evaluate(
+            dataset=EvaluationDataset(samples=[sample]),
+            metrics=[faithfulness, answer_relevancy, context_precision, context_recall],
+            llm=ragas_llm,
+            embeddings=ragas_emb,
+            run_config=run_cfg,
+            raise_exceptions=False,
+            show_progress=show_progress,
+        )
+        df = result.to_pandas()
+        if "faithfulness" in df:
+            f_scores.extend(df["faithfulness"].tolist())
+        if "answer_relevancy" in df:
+            ar_scores.extend(df["answer_relevancy"].tolist())
+        if "context_precision" in df:
+            cp_scores.extend(df["context_precision"].tolist())
+        if "context_recall" in df:
+            cr_scores.extend(df["context_recall"].tolist())
+
     return RagasScoreSummary(
         sample_count=len(st_samples),
-        faithfulness=_clean_nan_mean(df["faithfulness"].tolist()) if "faithfulness" in df else None,
-        answer_relevancy=(
-            _clean_nan_mean(df["answer_relevancy"].tolist()) if "answer_relevancy" in df else None
-        ),
-        context_precision=(
-            _clean_nan_mean(df["context_precision"].tolist()) if "context_precision" in df else None
-        ),
-        context_recall=(
-            _clean_nan_mean(df["context_recall"].tolist()) if "context_recall" in df else None
-        ),
+        faithfulness=_clean_nan_mean(f_scores),
+        answer_relevancy=_clean_nan_mean(ar_scores),
+        context_precision=_clean_nan_mean(cp_scores),
+        context_recall=_clean_nan_mean(cr_scores),
     )

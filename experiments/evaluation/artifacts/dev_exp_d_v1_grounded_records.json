@@ -11,7 +11,7 @@
     "retrieved_count": 3,
     "citation_precision": null,
     "citation_validity": null,
-    "latency_ms": 21365.0,
+    "latency_ms": 3740.31,
     "total_tokens": 2056
   },
   {
@@ -26,7 +26,7 @@
     "retrieved_count": 3,
     "citation_precision": null,
     "citation_validity": null,
-    "latency_ms": 8192.23,
+    "latency_ms": 454.3,
     "total_tokens": 2085
   },
   {
@@ -41,7 +41,7 @@
     "retrieved_count": 3,
     "citation_precision": null,
     "citation_validity": null,
-    "latency_ms": 2704.04,
+    "latency_ms": 500.38,
     "total_tokens": 398
   },
   {
@@ -56,7 +56,7 @@
     "retrieved_count": 3,
     "citation_precision": 1.0,
     "citation_validity": 1.0,
-    "latency_ms": 3942.54,
+    "latency_ms": 472.51,
     "total_tokens": 2173
   },
   {
@@ -71,7 +71,7 @@
     "retrieved_count": 3,
     "citation_precision": 1.0,
     "citation_validity": 1.0,
-    "latency_ms": 4205.22,
+    "latency_ms": 439.22,
     "total_tokens": 1957
   },
   {
@@ -86,7 +86,7 @@
     "retrieved_count": 3,
     "citation_precision": 1.0,
     "citation_validity": 1.0,
-    "latency_ms": 4849.99,
+    "latency_ms": 402.9,
     "total_tokens": 2269
   },
   {
@@ -101,7 +101,7 @@
     "retrieved_count": 3,
     "citation_precision": null,
     "citation_validity": null,
-    "latency_ms": 11738.25,
+    "latency_ms": 400.17,
     "total_tokens": 2083
   },
   {
@@ -116,7 +116,7 @@
     "retrieved_count": 3,
     "citation_precision": 1.0,
     "citation_validity": 1.0,
-    "latency_ms": 16588.73,
+    "latency_ms": 389.13,
     "total_tokens": 2174
   },
   {
@@ -131,7 +131,7 @@
     "retrieved_count": 3,
     "citation_precision": null,
     "citation_validity": null,
-    "latency_ms": 15562.39,
+    "latency_ms": 430.74,
     "total_tokens": 2086
   },
   {
@@ -146,7 +146,7 @@
     "retrieved_count": 3,
     "citation_precision": 1.0,
     "citation_validity": 1.0,
-    "latency_ms": 22734.65,
+    "latency_ms": 397.16,
     "total_tokens": 2458
   }
 ]

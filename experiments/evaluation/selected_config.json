@@ -1,0 +1,11 @@
+{
+  "selected_from_split": "dev",
+  "retrieval_mode": "hybrid_rerank",
+  "fts_query_mode": "plain",
+  "chunk_size": 300,
+  "chunk_overlap": 50,
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "rag_prompt_variant": "v3_structured_citations",
+  "rerank_min_score": -8.0,
+  "rag_min_score": 0.35
+}

@@ -683,7 +683,7 @@ def main() -> None:
     command.upgrade(_alembic_config(), "head")
     engine = get_engine(settings.database_url)
     session_local = get_session_factory(engine)
-    _, dev_cases = load_evaluation_cases(split="dev")
+    _, dev_cases = load_evaluation_cases(split="dev", include_custom=True)
 
     with session_local() as db:
         seed_users(db)

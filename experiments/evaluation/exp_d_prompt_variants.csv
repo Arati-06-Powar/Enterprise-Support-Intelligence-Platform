@@ -1,0 +1,4 @@
+prompt_variant,cases,ragas_n,faithfulness,answer_relevancy,context_precision,context_recall,citation_precision,correct_abstain,false_abstain,p95_latency_ms,mean_tokens
+v1_grounded,10,6,0.5,0.4246,1.0,1.0,1.0,,0.5,2282.34,1973.9
+v2_concise_strict,10,6,0.6111,0.4992,1.0,1.0,1.0,,0.2,434.24,1931.2
+v3_structured_citations,10,6,0.6667,0.5417,1.0,1.0,1.0,,0.2,14166.98,2001.2

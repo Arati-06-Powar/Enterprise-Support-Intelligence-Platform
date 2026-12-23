@@ -5,11 +5,12 @@ from __future__ import annotations
 import csv
 import math
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
 from sklearn.metrics import f1_score
+from sklearn.model_selection import train_test_split
 
 from app.evaluation.schemas import (
     CategoryRetrievalStats,
@@ -227,26 +228,55 @@ def compute_latency_stats(values_ms: list[float]) -> StageLatencyStats:
 
 
 def evaluate_heldout_ticket_classifier(
-    test_csv_path: Path,
+    dataset_csv_path: Path,
     classifier: TicketClassifierInterface,
+    *,
+    seed: int = 42,
 ) -> tuple[float | None, float | None]:
-    """Evaluate existing ticket classifier on the frozen held-out test split without retraining."""
-    if not test_csv_path.exists():
+    """Evaluate existing ticket classifier on the stratified held-out 15% test split without retraining."""
+    if not dataset_csv_path.exists():
         return None, None
+
+    texts: list[str] = []
+    categories: list[str] = []
+    priorities: list[str] = []
+    with dataset_csv_path.open("r", encoding="utf-8") as fh:
+        reader = csv.DictReader(fh)
+        for row in reader:
+            texts.append(row["text"])
+            categories.append(row["category"])
+            priorities.append(row["priority"])
+
+    if len(texts) < 10:
+        return None, None
+
+    # Support either pre-split test CSV or full Phase 8 tickets.csv (reproducing seed=42 70/15/15 split).
+    if "splits" in dataset_csv_path.parts:
+        test_indices = list(range(len(texts)))
+    else:
+        strat_key = [f"{c}|{p}" for c, p in zip(categories, priorities, strict=True)]
+        first_strat = strat_key if min(Counter(strat_key).values()) >= 4 else categories
+        idx_all = list(range(len(texts)))
+        _, idx_temp = train_test_split(
+            idx_all, test_size=0.30, random_state=seed, stratify=first_strat
+        )
+        temp_strat = [strat_key[i] for i in idx_temp]
+        if min(Counter(temp_strat).values()) < 2:
+            temp_strat = [categories[i] for i in idx_temp]
+        _, test_indices = train_test_split(
+            idx_temp, test_size=0.50, random_state=seed, stratify=temp_strat
+        )
 
     y_cat_true: list[str] = []
     y_cat_pred: list[str] = []
     y_pri_true: list[str] = []
     y_pri_pred: list[str] = []
-
-    with test_csv_path.open("r", encoding="utf-8") as fh:
-        reader = csv.DictReader(fh)
-        for row in reader:
-            pred = classifier.predict(row["text"])
-            y_cat_true.append(row["category"])
-            y_cat_pred.append(pred.category)
-            y_pri_true.append(row["priority"])
-            y_pri_pred.append(pred.priority)
+    for idx in test_indices:
+        pred = classifier.predict(texts[idx])
+        y_cat_true.append(categories[idx])
+        y_cat_pred.append(pred.category)
+        y_pri_true.append(priorities[idx])
+        y_pri_pred.append(pred.priority)
 
     if not y_cat_true:
         return None, None

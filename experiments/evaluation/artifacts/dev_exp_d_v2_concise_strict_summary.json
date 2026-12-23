@@ -52,7 +52,7 @@
   "false_abstain_rate": 0.2,
   "ragas_sample_count": 6,
   "ragas_faithfulness": 0.6111,
-  "ragas_answer_relevancy": 0.5185,
+  "ragas_answer_relevancy": 0.4992,
   "ragas_context_precision": 1.0,
   "ragas_context_recall": 1.0,
   "unauthorized_retrieval_count": 0,
@@ -62,46 +62,46 @@
   "ticket_priority_macro_f1": null,
   "latency_end_to_end": {
     "count": 10,
-    "mean_ms": 9805.7,
-    "p50_ms": 11365.64,
-    "p95_ms": 18048.01
+    "mean_ms": 400.57,
+    "p50_ms": 397.47,
+    "p95_ms": 434.24
   },
   "latency_per_stage": {
     "answer_generator": {
       "count": 9,
-      "mean_ms": 9997.94,
-      "p50_ms": 11243.14,
-      "p95_ms": 17238.5
+      "mean_ms": 4.08,
+      "p50_ms": 3.55,
+      "p95_ms": 5.14
     },
     "citation_validator": {
       "count": 9,
-      "mean_ms": 0.8,
-      "p50_ms": 0.81,
-      "p95_ms": 1.27
+      "mean_ms": 0.19,
+      "p50_ms": 0.14,
+      "p95_ms": 0.28
     },
     "confidence_gate": {
       "count": 10,
-      "mean_ms": 0.11,
-      "p50_ms": 0.11,
-      "p95_ms": 0.15
+      "mean_ms": 0.05,
+      "p50_ms": 0.04,
+      "p95_ms": 0.07
     },
     "query_rewriter": {
       "count": 10,
-      "mean_ms": 0.13,
+      "mean_ms": 0.02,
       "p50_ms": 0.0,
-      "p95_ms": 0.72
+      "p95_ms": 0.09
     },
     "request_router": {
       "count": 10,
-      "mean_ms": 0.95,
-      "p50_ms": 0.44,
-      "p95_ms": 3.37
+      "mean_ms": 0.16,
+      "p50_ms": 0.14,
+      "p95_ms": 0.25
     },
     "retriever": {
       "count": 10,
-      "mean_ms": 784.5,
-      "p50_ms": 798.97,
-      "p95_ms": 860.84
+      "mean_ms": 389.75,
+      "p50_ms": 389.54,
+      "p95_ms": 422.48
     }
   },
   "total_prompt_tokens": 16209,
@@ -149,8 +149,8 @@
     {
       "metric": "End-to-End P95 Latency (ms)",
       "target": "< 10000 ms",
-      "actual": 18048.01,
-      "passed": false,
+      "actual": 434.24,
+      "passed": true,
       "notes": ""
     }
   ],
