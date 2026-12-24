@@ -45,3 +45,4 @@ Thumbs.db
 .vscode/
 .idea/
 *.log
+data/evaluation_dataset/.eval_cache/
