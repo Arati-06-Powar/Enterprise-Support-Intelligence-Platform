@@ -22,7 +22,11 @@
   - PII redaction (`pii.py`: email, phone incl. `+91`, Aadhaar, PAN, card, bearer/JWT/password) applied to persisted `messages`, `retrieval_logs`, LLM prompts, audit metadata, and LLM outputs.
   - Direct & indirect prompt-injection guards (`injection.py`, `<untrusted_context_data>` boundary, chunk instruction stripping, system-prompt leak check), upload magic-byte/size validation (`MAX_UPLOAD_SIZE_MB=10`), security headers middleware, generic `500` handler, strict non-dev `JWT_SECRET_KEY` check, admin-only `/api/search/debug`, and dev-only seed guard.
   - Security report in `docs/security_report.md` backed by `data/security_tests/security_cases.json` (23 injection cases + 27 ACL cases).
-- **Evaluation & Tracking:** Ragas + MLflow
+- **Evaluation & Tracking (Phase 10):**
+  - 200-case versioned evaluation dataset (`data/evaluation_dataset/dataset.json` + `dataset.csv`: 60 DEV / 140 frozen TEST across 6 categories) + 20 hand-crafted user DEV cases (`custom_cases.json`, 0 dev/test leakage).
+  - Ragas `0.2.15` custom adapters (`EnterpriseRagasLLM` + `EnterpriseRagasEmbeddings`, no OpenAI key), persistent `DiskLLMCache`, `RateLimitPacer`, isolated `eval_exp` schema sweeps (`a–e`), MLflow tracking (`mlflow/mlruns`), `evaluation_runs` persistence, and admin-only `GET /api/admin/metrics`.
+  - DEV-selected config: `hybrid_rerank`, `plain` FTS (while showing `keyword_or` jumped keyword R@5 from `0.0682` to `1.0000`), `300`-token / `50`-overlap chunks in isolated sweep, `all-MiniLM-L6-v2` vs `BAAI/bge-small-en-v1.5`, `v3_structured_citations` prompt, `rerank_min_score=-8.0`.
+  - Frozen TEST (`140` cases, `openai/gpt-oss-20b` answers + `openai/gpt-oss-120b` judge on `12` stratified Ragas samples): `Recall@5=0.9806`, `MRR=0.9693`, `Citation Precision=1.0000`, `Unauthorized Retrieval=0`, `Injection Block Rate=1.0000`, `Ticket Macro F1=0.9715`, `P95 Latency=797.59 ms`, `Ragas Context Precision/Recall=1.0000`, `Ragas Faithfulness=0.3958` (due to `41.75%` conservative false abstentions scored `0` by Ragas). See `docs/evaluation_report.md`.
 - **Metrics Policy:** No invented metrics; all numbers must come from actual runs.
 
 ---
@@ -40,7 +44,7 @@
 | 7 | LangGraph Workflow | Done | Single stateful `StateGraph` with 9 specialised nodes, HITL `PostgresSaver`, `/api/tickets` & `/api/approvals` |
 | 8 | Ticket ML | Done | 1,400-row synthetic ticket dataset, 4-model comparison + MLflow, `MLTicketClassifier` + `/classify` |
 | 9 | Security + Approvals | Done | Audit logs, rate limiting, PII redaction, injection guards, upload/header/config hardening, security report |
-| 10 | Evaluation + MLflow | Pending | ~200-example eval set, Ragas metrics, P95 latency, experiment comparisons |
+| 10 | Evaluation + MLflow | Done | 200-case eval set (+20 custom DEV), Ragas + MLflow, 5 DEV sweeps, frozen TEST report, `/api/admin/metrics` |
 | 11 | Frontend + Deploy | Pending | Employee Assistant, Admin Panel, AI Evaluation Dashboard, Docker Compose & CI |
 | 12 | Docs + Demo | Pending | Architecture docs, README, interview walkthrough & demo prep |
 
@@ -66,5 +70,11 @@
   - Added direct/indirect prompt-injection defence (`injection.py`), magic-byte/size upload & filename traversal validation (`validation.py`), security headers + safe 500 handler + tightened CORS in `main.py`, non-dev `JWT_SECRET_KEY` + seed guards, and admin restriction on `POST /api/search/debug`.
   - Created `data/security_tests/security_cases.json` (23 prompt-injection + 27 access-control cases), `backend/tests/security/test_security_hardening.py`, and `docs/security_report.md`; verified 53 passed + 1 skipped optional manual Groq test in `pytest -v`.
 
+- **Phase 10 — Evaluation + MLflow:**
+  - Installed `ragas==0.2.15` + `datasets==3.2.0` (`requirements.txt`), built the 200-case versioned dataset (`60` DEV / `140` frozen TEST) plus `20` hand-written custom DEV cases in `data/evaluation_dataset/custom_cases.json` with zero duplicates or dev/test leakage.
+  - Built `backend/app/evaluation/` (`schemas.py`, `dataset.py`, `metrics.py`, `cache.py`, `ragas_eval.py`, `isolated_index.py`, `runner.py`) with `EnterpriseRagasLLM` + `EnterpriseRagasEmbeddings`, disk caching/resume, exponential backoff, isolated `eval_exp` Postgres schema, MLflow logging, `evaluation_runs` persistence, and `GET /api/admin/metrics`.
+  - Ran DEV experiments (`a–e`) producing CSVs, charts, MLflow runs, and `experiments/evaluation/selected_config.json`; then ran `experiments/evaluation/run_final_test_eval.py` once on all `140` frozen TEST cases and wrote `docs/evaluation_report.md` from actual observed results (`5/6` SLO targets passed; honest root-cause analysis on `0.3958` Ragas faithfulness due to `41.75%` false abstentions).
+  - Verified `59 passed, 1 skipped` (optional live Groq manual test) in `pytest -v`, including all 6 tests in `backend/tests/test_evaluation.py`.
+
 ## Next Step
-- **Phase 10 — Evaluation + MLflow:** Build the ~200-example evaluation set, implement Ragas evaluation metrics (faithfulness, Recall@5, citation precision, unauthorized retrieval count, P95 latency), compare retrieval/chunking/embedding/prompt experiments, and track results in MLflow and `GET /api/admin/metrics`.
+- **Phase 11 — Frontend + Deploy:** Build the 3 React + Vite UIs (Employee Assistant, Admin Panel, AI Evaluation Dashboard) wired to the FastAPI backend, plus production Docker Compose and GitHub Actions CI.

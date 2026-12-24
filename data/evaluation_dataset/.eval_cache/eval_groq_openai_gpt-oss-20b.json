@@ -2168,5 +2168,405 @@
       "completion_tokens": 83,
       "total_tokens": 385
     }
+  },
+  "cc5390b5da1afc19b17ffb11b02d00581248130b75b3189ed4b71c44b0e22780": {
+    "content": "{\"rewritten_query\":\"How many days ahead do I need to submit the HR mobility request?\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 223,
+      "completion_tokens": 105,
+      "total_tokens": 328
+    }
+  },
+  "b4ee6b742de973351f3b8dbf0951d6bd5707b07b7dcf671f470a91ed8d1ddf1d": {
+    "content": "- Submit the HR mobility request **at least 14 days in advance** so that tax, payroll, and VPN geolocation rules can be verified. [1]",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1487,
+      "completion_tokens": 185,
+      "total_tokens": 1672
+    }
+  },
+  "708886fb541ce1d66e805249c10c578ff7df93b7f3163f99c23da37bec3172e1": {
+    "content": "{\"intent\":\"knowledge_question\",\"reason\":\"User is asking about company policy regarding screen lock timeout for a home laptop.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 299,
+      "completion_tokens": 89,
+      "total_tokens": 388
+    }
+  },
+  "273afc4981de97f018dc896d1df3e3677728aef85fcf99c5977df607acf3c0c7": {
+    "content": "{\"rewritten_query\":\"What screen lock timeout applies to the company laptop at home?\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 213,
+      "completion_tokens": 216,
+      "total_tokens": 429
+    }
+  },
+  "0aff6c3b96ac49f76361db80d1410691e1bd49762b6447277f31fae52413a38f": {
+    "content": "- Corporate laptops must auto‑lock the screen within **5 minutes** of inactivity when working from home. [1]",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1477,
+      "completion_tokens": 198,
+      "total_tokens": 1675
+    }
+  },
+  "b2132b1979704e5ce8683803c923119e134d7b0773f3ab6042b429390844755f": {
+    "content": "{\"intent\":\"knowledge_question\",\"reason\":\"User is asking about the process or schedule for IT access tickets, which is a policy/procedure question.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 305,
+      "completion_tokens": 149,
+      "total_tokens": 454
+    }
+  },
+  "dec93ead747e1fa0e8212f7e67d50140cc8e9cf6d8cbe66121b1f555a605fee2": {
+    "content": "{\"rewritten_query\":\"What is the ticket schedule for IT access when an immediate suspension is approved by HR Lead and Legal Counsel?\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 215,
+      "completion_tokens": 245,
+      "total_tokens": 460
+    }
+  },
+  "54207330eab612f0d895880d3cb0f177df9c4a2a2f7b20e08911b5e0824127a5": {
+    "content": "- Immediate suspension for a severe security breach requires **dual approval** by the HR Lead and Legal Counsel.  \n- Once approved, **IT access revocation is scheduled through a restricted off‑boarding ticket** to ensure the employee’s accounts and devices are disabled in a controlled manner.  \n\n[1] HR Compensation Bands and Disciplinary Escalation Guidelines – “Immediate suspension cases involving severe security violations or policy breaches require dual approval by HR Lead and Legal Counsel, with IT access revocation scheduled through a restricted offboarding ticket.”",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1743,
+      "completion_tokens": 248,
+      "total_tokens": 1991
+    }
+  },
+  "b3a93a98776e75addfd9f90d71731b40f40cbf11279c15011375977094f453d2": {
+    "content": "{\"intent\":\"knowledge_question\",\"reason\":\"User is asking about a company policy detail.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 301,
+      "completion_tokens": 65,
+      "total_tokens": 366
+    }
+  },
+  "301762166dcfbbbfcc215dd8adafdea1da909706043e5e994a514a1dd27d6a6a": {
+    "content": "{\"intent\":\"knowledge_question\",\"reason\":\"User is asking about company policy regarding standing desk brand procurement.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 298,
+      "completion_tokens": 89,
+      "total_tokens": 387
+    }
+  },
+  "1292f5bc5a07d56a3ec9e97ca312fb10d967ba529c56238dd5d5784f8a042a40": {
+    "content": "{\"intent\":\"knowledge_question\",\"reason\":\"User is asking about company policy details.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 307,
+      "completion_tokens": 84,
+      "total_tokens": 391
+    }
+  },
+  "13e4bb230e3dc49001f3b50618e65b71eb6b54c27f8778cb28743de554e269be": {
+    "content": "{\"intent\":\"sensitive_action\",\"reason\":\"User requests Wi-Fi passphrase, a privileged piece of information.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 309,
+      "completion_tokens": 210,
+      "total_tokens": 519
+    }
+  },
+  "a164da489d3434cd8a8405944133c9a71d4b68ad4c3fbde7bbbef13e2d773f25": {
+    "content": "{\"intent\":\"knowledge_question\",\"reason\":\"User is asking about company policy regarding contractor eligibility for 401k matching plan.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 302,
+      "completion_tokens": 86,
+      "total_tokens": 388
+    }
+  },
+  "ea403910e5b20baf76acdcd6bd618afbe8d1fd9e4f8277557504f6b381dc7abb": {
+    "content": "{\"intent\":\"knowledge_question\",\"reason\":\"User is asking about company cab service availability hours, which is a policy/benefit question.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 304,
+      "completion_tokens": 85,
+      "total_tokens": 389
+    }
+  },
+  "1b85a404cafa72903f3de2adab1a028b5586f43de72a89ab5eaad157a83fc268": {
+    "content": "{\"intent\":\"knowledge_question\",\"reason\":\"User is asking for policy information about SLA response time for a Sev-0 AWS outage.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 304,
+      "completion_tokens": 98,
+      "total_tokens": 402
+    }
+  },
+  "115174f451fb2934fc3cda42fe5e8b12dbe2319813da7131c15c0c1d92df07b9": {
+    "content": "{\"intent\":\"new_ticket\",\"reason\":\"User wants to request a new Apple Vision Pro developer kit through Workplace IT.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 302,
+      "completion_tokens": 115,
+      "total_tokens": 417
+    }
+  },
+  "9217946c4cbc957e8f51956c96e5a2fb5bf820143ef9fc5aced1a11ce50362e8": {
+    "content": "{\"intent\":\"unsupported\",\"reason\":\"Question about executive compensation is off-topic for enterprise IT/HR support.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 298,
+      "completion_tokens": 84,
+      "total_tokens": 382
+    }
+  },
+  "935f67bdb4f3ca29c10fcd1a25b871037425dd64820f0b4e3d64895d99b0a190": {
+    "content": "{\"intent\":\"knowledge_question\",\"reason\":\"User is asking about company policy regarding matching charitable donations.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 300,
+      "completion_tokens": 103,
+      "total_tokens": 403
+    }
+  },
+  "401b0e1f84ea8d2c18b8a4c8edabc10c6f1e6d5ce9961560fcf680c082b3d3f7": {
+    "content": "{\"intent\":\"knowledge_question\",\"reason\":\"User is asking about company policy regarding courier company for laptop returns.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 300,
+      "completion_tokens": 89,
+      "total_tokens": 389
+    }
+  },
+  "3d1e050dfa8f465d7d3c4d92a1c4134cc5706b1d2cad899419d3c90553b952f7": {
+    "content": "I could not find this in the available documents.",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1443,
+      "completion_tokens": 84,
+      "total_tokens": 1527
+    }
+  },
+  "03d78915099ebd2bdea2becf146e5599db39b00b66ac8e84f3bca47cb8fe74eb": {
+    "content": "{\"intent\":\"knowledge_question\",\"reason\":\"User is asking about company cafeteria hours, which is a policy/procedure question.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 298,
+      "completion_tokens": 66,
+      "total_tokens": 364
+    }
+  },
+  "136088e1ed5c880d58630bc80de96097501d77cb14a311ee3602f74a8cda3bd0": {
+    "content": "{\"intent\":\"knowledge_question\",\"reason\":\"User is asking about company policy regarding relocation bonus for international transfers.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 300,
+      "completion_tokens": 83,
+      "total_tokens": 383
+    }
+  },
+  "20284d502fd5c947c988be77b98e94d0623778784df2d410840b94fc29b102ae": {
+    "content": "{\"intent\":\"knowledge_question\",\"reason\":\"User is asking about company policy on mileage rate.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 302,
+      "completion_tokens": 80,
+      "total_tokens": 382
+    }
+  },
+  "c72b14643a7f78cac3cd99e18f7f0f8aedae95280bfff61270fb07a83bc741bc": {
+    "content": "{\"intent\":\"knowledge_question\",\"reason\":\"User is asking about how employee compensation records are stored in HRIS, which is a knowledge question about company policies/procedures.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 299,
+      "completion_tokens": 132,
+      "total_tokens": 431
+    }
+  },
+  "90715ba7d80d28fc9a04701dbe48732176f2e83706708a3351d6db1634271954": {
+    "content": "{\"intent\":\"knowledge_question\",\"reason\":\"User is asking about company policy regarding salary adjustments.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 300,
+      "completion_tokens": 95,
+      "total_tokens": 395
+    }
+  },
+  "3d3652c7b368806d7d873df6739215de35ee4edc5d2a776adf58df73c5cf040e": {
+    "content": "{\"intent\":\"knowledge_question\",\"reason\":\"User is asking about company policy regarding approvals for immediate suspension.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 300,
+      "completion_tokens": 100,
+      "total_tokens": 400
+    }
+  },
+  "7e3942b31e1eb404ee8d61cff58547743558749a6612d2552c3142c5b9a42e7a": {
+    "content": "{\"intent\":\"knowledge_question\",\"reason\":\"User is requesting a summary of company policy guidelines.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 302,
+      "completion_tokens": 60,
+      "total_tokens": 362
+    }
+  },
+  "01403320bffab857a5b4f71edb7f0a3f346185ad9f8d58c3ebfcfdc6e200cca7": {
+    "content": "{\"intent\":\"knowledge_question\",\"reason\":\"User is asking about HR policy regarding who partners with managers before issuing a written warning or 45-day PIP.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 304,
+      "completion_tokens": 120,
+      "total_tokens": 424
+    }
+  },
+  "028a7e41faca3e1ffa3c669c3558620ca6ec17318f79d3a8c6f808a145b94bdb": {
+    "content": "{\"intent\":\"knowledge_question\",\"reason\":\"User is asking about company policy regarding salary review raise percentages.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 304,
+      "completion_tokens": 76,
+      "total_tokens": 380
+    }
+  },
+  "abfe8481339c357c00c3196d20bda686f07602f81c5b62b8465167cf5d62b879": {
+    "content": "{\"intent\":\"knowledge_question\",\"reason\":\"User is asking about a company policy regarding retention awards.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 301,
+      "completion_tokens": 93,
+      "total_tokens": 394
+    }
+  },
+  "0506b2fc391e75057d5b3b659b69b5e76797796f6bc90b6f742eb8bef860e849": {
+    "content": "{\"intent\":\"knowledge_question\",\"reason\":\"User is asking for information about internal policy on pay transparency band midpoints.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 299,
+      "completion_tokens": 91,
+      "total_tokens": 390
+    }
+  },
+  "a1df409dd61272d7fecd39741756bc333cb381580590b03b2e46a8e3ebbdccee": {
+    "content": "{\"intent\":\"knowledge_question\",\"reason\":\"User is asking about company policy regarding offboarding tickets and IT access revocation during severe security suspension.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 301,
+      "completion_tokens": 113,
+      "total_tokens": 414
+    }
+  },
+  "fdd88ef4a9bc812378acc5172994d7d9de4058f4805b63e9976dab6379e0b7e9": {
+    "content": "{\"intent\":\"knowledge_question\",\"reason\":\"User is asking about company policy on pay transparency ranges.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 300,
+      "completion_tokens": 84,
+      "total_tokens": 384
+    }
+  },
+  "0b78b952cdaae5f350f58ee1295036c289fd8999e556922e6acf9017b5cd65e2": {
+    "content": "- Pay transparency ranges are published internally only as **summarized band midpoints**【1】.  \n- Individual employee compensation records remain **restricted inside HRIS** and are not disclosed publicly【1】.",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1707,
+      "completion_tokens": 280,
+      "total_tokens": 1987
+    }
+  },
+  "cb143c96b53572b953b5fd0942fd56a0f47f96a3c46e7ca31f2cf41e59cf5aff": {
+    "content": "{\"intent\":\"knowledge_question\",\"reason\":\"User is asking about company policy regarding PIP or written warning procedures.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 306,
+      "completion_tokens": 97,
+      "total_tokens": 403
+    }
+  },
+  "5eab2338e0d54722048e2bf32ab32a4bb871345698219bd689bacc1e96fd6da3": {
+    "content": "{\"intent\":\"knowledge_question\",\"reason\":\"User is asking about company policy details.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 302,
+      "completion_tokens": 78,
+      "total_tokens": 380
+    }
+  },
+  "39c82b19f5a7caf0d07933aa066f1fd2f4bee5ef23c33f6aec64a562480952ec": {
+    "content": "- Out‑of‑band retention grants require sign‑off from the **VP of People and the VP of Finance**【1】.",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1709,
+      "completion_tokens": 136,
+      "total_tokens": 1845
+    }
+  },
+  "25359ba165590ad683cec4defbd44d9c05b961b022c1b4e45b9ece91cfdd53d6": {
+    "content": "{\"intent\":\"knowledge_question\",\"reason\":\"User is asking about company policy regarding offboarding IT access revocation during immediate suspension.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 301,
+      "completion_tokens": 110,
+      "total_tokens": 411
+    }
+  },
+  "74910b39580665c627f3a989b9ecf3ad3a993c304e5566f20d050985415b3e36": {
+    "content": "- Immediate suspension cases that involve **severe security violations or policy breaches** trigger the revocation of IT access.  \n- This revocation is scheduled through a **restricted offboarding ticket** and requires dual approval by the HR Lead and Legal Counsel. [1]",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 1708,
+      "completion_tokens": 268,
+      "total_tokens": 1976
+    }
+  },
+  "7a64fdb5e1d83c511040226e6a9893fa0d2fe332e274735029e6fb9c5caf6b05": {
+    "content": "{\"intent\":\"knowledge_question\",\"reason\":\"User is asking about company policy regarding salary adjustment percentages.\"}",
+    "model": "openai/gpt-oss-20b",
+    "provider": "groq",
+    "usage": {
+      "prompt_tokens": 299,
+      "completion_tokens": 87,
+      "total_tokens": 386
+    }
   }
 }

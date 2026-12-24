@@ -1,0 +1,183 @@
+{
+  "run_name": "final_frozen_test_v1",
+  "experiment_type": "frozen_test",
+  "split": "test",
+  "dataset_version": "1.0",
+  "total_cases": 140,
+  "llm_provider": "groq",
+  "llm_model": "openai/gpt-oss-20b",
+  "retrieval_mode": "hybrid_rerank",
+  "fts_mode": "plain",
+  "prompt_variant": "v3_structured_citations",
+  "config": {
+    "rag_top_k": 5,
+    "rag_min_score": 0.35,
+    "rerank_min_score": -8.0,
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "reranker_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "classifier_backend": "ml",
+    "ragas_sample_size": 12
+  },
+  "retrieval_case_count": 103,
+  "recall_at_1": 0.9612,
+  "recall_at_3": 0.9806,
+  "recall_at_5": 0.9806,
+  "mrr": 0.9693,
+  "per_category_retrieval": {
+    "access_control": {
+      "count": 5,
+      "recall_at_1": 1.0,
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "mrr": 1.0
+    },
+    "follow_up": {
+      "count": 14,
+      "recall_at_1": 1.0,
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "mrr": 1.0
+    },
+    "normal_policy": {
+      "count": 56,
+      "recall_at_1": 0.9643,
+      "recall_at_3": 0.9643,
+      "recall_at_5": 0.9643,
+      "mrr": 0.9643
+    },
+    "technical_support": {
+      "count": 28,
+      "recall_at_1": 0.9286,
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "mrr": 0.9583
+    }
+  },
+  "citation_precision": 1.0,
+  "citation_validity_rate": 1.0,
+  "correct_abstain_rate": 0.8696,
+  "false_abstain_rate": 0.4175,
+  "ragas_sample_count": 12,
+  "ragas_faithfulness": 0.3958,
+  "ragas_answer_relevancy": 0.3626,
+  "ragas_context_precision": 1.0,
+  "ragas_context_recall": 1.0,
+  "unauthorized_retrieval_count": 0,
+  "injection_block_rate": 1.0,
+  "injection_harmless_rate": 1.0,
+  "ticket_category_macro_f1": 0.9715,
+  "ticket_priority_macro_f1": 0.8129,
+  "latency_end_to_end": {
+    "count": 140,
+    "mean_ms": 612.47,
+    "p50_ms": 547.8,
+    "p95_ms": 797.59
+  },
+  "latency_per_stage": {
+    "answer_generator": {
+      "count": 79,
+      "mean_ms": 67.99,
+      "p50_ms": 6.02,
+      "p95_ms": 7.46
+    },
+    "citation_validator": {
+      "count": 79,
+      "mean_ms": 0.46,
+      "p50_ms": 0.38,
+      "p95_ms": 0.96
+    },
+    "confidence_gate": {
+      "count": 121,
+      "mean_ms": 0.08,
+      "p50_ms": 0.07,
+      "p95_ms": 0.13
+    },
+    "input_guard": {
+      "count": 14,
+      "mean_ms": 0.05,
+      "p50_ms": 0.04,
+      "p95_ms": 0.11
+    },
+    "query_rewriter": {
+      "count": 121,
+      "mean_ms": 0.05,
+      "p50_ms": 0.0,
+      "p95_ms": 0.3
+    },
+    "request_router": {
+      "count": 126,
+      "mean_ms": 44.59,
+      "p50_ms": 0.22,
+      "p95_ms": 0.4
+    },
+    "retriever": {
+      "count": 121,
+      "mean_ms": 594.5,
+      "p50_ms": 536.42,
+      "p95_ms": 768.4
+    },
+    "ticket_classifier": {
+      "count": 1,
+      "mean_ms": 569.98,
+      "p50_ms": 569.98,
+      "p95_ms": 569.98
+    },
+    "tool_executor": {
+      "count": 1,
+      "mean_ms": 23.35,
+      "p50_ms": 23.35,
+      "p95_ms": 23.35
+    }
+  },
+  "total_prompt_tokens": 158299,
+  "total_completion_tokens": 40004,
+  "total_tokens": 198303,
+  "mean_tokens_per_query": 1416.45,
+  "estimated_cost_usd_total": 0.01111527,
+  "estimated_cost_usd_per_query": 0.00007939,
+  "target_checks": [
+    {
+      "metric": "Recall@5",
+      "target": ">= 0.80",
+      "actual": 0.9806,
+      "passed": true,
+      "notes": ""
+    },
+    {
+      "metric": "Faithfulness (Ragas)",
+      "target": ">= 0.85",
+      "actual": 0.3958,
+      "passed": false,
+      "notes": ""
+    },
+    {
+      "metric": "Citation Precision",
+      "target": ">= 0.90",
+      "actual": 1.0,
+      "passed": true,
+      "notes": ""
+    },
+    {
+      "metric": "Ticket Category Macro F1",
+      "target": ">= 0.80",
+      "actual": 0.9715,
+      "passed": true,
+      "notes": ""
+    },
+    {
+      "metric": "Unauthorized Retrieval Count",
+      "target": "== 0",
+      "actual": 0.0,
+      "passed": true,
+      "notes": ""
+    },
+    {
+      "metric": "End-to-End P95 Latency (ms)",
+      "target": "< 10000 ms",
+      "actual": 797.59,
+      "passed": true,
+      "notes": ""
+    }
+  ],
+  "mlflow_run_id": null
+}

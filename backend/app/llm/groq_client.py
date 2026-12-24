@@ -71,7 +71,8 @@ class GroqLLM(BaseLLM):
                     )
 
                 if response.status_code in RETRYABLE_STATUS_CODES and attempt < self.max_retries:
-                    retry_after_raw = response.headers.get("retry-after")
+                    headers = getattr(response, "headers", None) or {}
+                    retry_after_raw = headers.get("retry-after")
                     wait_seconds = self.retry_backoff_seconds * (2**attempt)
                     if retry_after_raw:
                         try:
