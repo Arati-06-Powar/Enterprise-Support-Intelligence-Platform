@@ -1,7 +1,10 @@
-"""Admin-only audit log inspection endpoints."""
+"""Admin-only audit log, operational metrics, and saved experiment endpoints."""
 
+import csv
+import json
 import uuid
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Depends, Query
@@ -16,11 +19,13 @@ from app.database.models import (
     DocumentChunk,
     EvaluationRun,
     Feedback,
+    Message,
     RetrievalLog,
     SupportTicket,
     User,
 )
 from app.database.session import get_db
+from app.evaluation.metrics import compute_latency_stats
 from app.security.dependencies import UserRole, require_roles
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
@@ -98,8 +103,38 @@ def get_admin_metrics(
     total_unauthorized_attempts = int(
         db.scalar(select(func.coalesce(func.sum(RetrievalLog.unauthorized_attempts), 0))) or 0
     )
+    total_chats = int(
+        db.scalar(select(func.count(Message.id)).where(Message.role == "assistant")) or 0
+    )
+    assistant_metas = db.scalars(
+        select(Message.metadata_).where(Message.role == "assistant")
+    ).all()
+    abstain_count = sum(1 for m in assistant_metas if isinstance(m, dict) and m.get("abstained") is True)
+    live_abstention_rate = round(abstain_count / total_chats, 4) if total_chats > 0 else 0.0
+
+    retrieval_latencies = [
+        float(v)
+        for v in db.scalars(
+            select(RetrievalLog.latency_ms)
+            .where(RetrievalLog.latency_ms.is_not(None))
+            .order_by(RetrievalLog.created_at.desc())
+            .limit(500)
+        ).all()
+    ]
+    live_p95_retrieval_ms = compute_latency_stats(retrieval_latencies).p95_ms if retrieval_latencies else None
+
     avg_feedback_raw = db.scalar(select(func.avg(Feedback.rating)))
     avg_feedback_rating = round(float(avg_feedback_raw), 2) if avg_feedback_raw is not None else None
+    feedback_total = int(db.scalar(select(func.count(Feedback.id))) or 0)
+    feedback_positive = int(
+        db.scalar(select(func.count(Feedback.id)).where(Feedback.rating > 0)) or 0
+    )
+    feedback_negative = int(
+        db.scalar(select(func.count(Feedback.id)).where(Feedback.rating < 0)) or 0
+    )
+    feedback_positive_ratio = (
+        round(feedback_positive / feedback_total, 4) if feedback_total > 0 else None
+    )
 
     cat_rows = db.execute(
         select(SupportTicket.category, func.count(SupportTicket.id)).group_by(SupportTicket.category)
@@ -126,14 +161,87 @@ def get_admin_metrics(
             "pending_approvals": pending_approvals,
             "retrieval_events": total_retrievals,
             "mean_retrieval_latency_ms": mean_retrieval_ms,
+            "live_p95_retrieval_ms": live_p95_retrieval_ms,
             "unauthorized_retrieval_attempts": total_unauthorized_attempts,
+            "total_chats": total_chats,
+            "live_abstention_rate": live_abstention_rate,
             "avg_feedback_rating": avg_feedback_rating,
+            "feedback_total": feedback_total,
+            "feedback_positive": feedback_positive,
+            "feedback_negative": feedback_negative,
+            "feedback_positive_ratio": feedback_positive_ratio,
         },
         ticket_counts_by_category={str(cat): int(cnt) for cat, cnt in cat_rows},
         ticket_counts_by_status={str(st): int(cnt) for st, cnt in status_rows},
         latest_test_run=EvaluationRunOut.model_validate(latest_test) if latest_test else None,
         recent_evaluation_runs=[EvaluationRunOut.model_validate(r) for r in recent_runs],
     )
+
+
+def _resolve_repo_root() -> Path:
+    """Resolve directory containing experiments/ across local checkout and Docker container."""
+    here = Path(__file__).resolve()
+    for parent in here.parents:
+        if (parent / "experiments").is_dir():
+            return parent
+    return here.parents[3]
+
+
+def _read_csv_rows(path: Path) -> list[dict[str, Any]]:
+    if not path.exists():
+        return []
+    with path.open("r", encoding="utf-8") as fh:
+        rows: list[dict[str, Any]] = []
+        for raw in csv.DictReader(fh):
+            parsed: dict[str, Any] = {}
+            for k, v in raw.items():
+                if v in ("", None):
+                    parsed[k] = None
+                else:
+                    try:
+                        parsed[k] = float(v) if "." in v or v.lstrip("-").isdigit() else v
+                    except ValueError:
+                        parsed[k] = v
+            rows.append(parsed)
+        return rows
+
+
+def _read_json_obj(path: Path) -> dict[str, Any] | None:
+    if not path.exists():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else None
+    except (json.JSONDecodeError, OSError):
+        return None
+
+
+@router.get("/experiments")
+def get_saved_experiments(
+    current_user: User = Depends(require_roles(UserRole.ADMIN)),
+) -> dict[str, Any]:
+    """Serve precomputed Phase 8/10 experiment CSVs & JSON without recomputing (admin only)."""
+    _ = current_user
+    root = _resolve_repo_root()
+    eval_dir = root / "experiments" / "evaluation"
+    cls_dir = root / "experiments" / "classification"
+    ml_meta_candidates = [
+        root / "backend" / "ml_artifacts" / "ticket_classifier" / "v1" / "metadata.json",
+        Path(__file__).resolve().parents[2] / "ml_artifacts" / "ticket_classifier" / "v1" / "metadata.json",
+    ]
+    ml_meta = next((_read_json_obj(p) for p in ml_meta_candidates if p.exists()), None)
+
+    return {
+        "selected_config": _read_json_obj(eval_dir / "selected_config.json"),
+        "frozen_test_summary": _read_json_obj(eval_dir / "final_frozen_test_v1_summary.json"),
+        "retrieval_modes": _read_csv_rows(eval_dir / "exp_a_retrieval_modes.csv"),
+        "chunking_sweep": _read_csv_rows(eval_dir / "exp_b_chunking_sweep.csv"),
+        "embedding_models": _read_csv_rows(eval_dir / "exp_c_embedding_models.csv"),
+        "prompt_variants": _read_csv_rows(eval_dir / "exp_d_prompt_variants.csv"),
+        "threshold_sweep": _read_csv_rows(eval_dir / "exp_e_threshold_sweep.csv"),
+        "ticket_classification": _read_csv_rows(cls_dir / "classification_results.csv"),
+        "ticket_model_metadata": ml_meta,
+    }
 
 
 @router.get("/audit", response_model=AuditLogListResponse)

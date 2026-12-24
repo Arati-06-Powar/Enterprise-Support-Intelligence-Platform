@@ -45,7 +45,7 @@
 | 8 | Ticket ML | Done | 1,400-row synthetic ticket dataset, 4-model comparison + MLflow, `MLTicketClassifier` + `/classify` |
 | 9 | Security + Approvals | Done | Audit logs, rate limiting, PII redaction, injection guards, upload/header/config hardening, security report |
 | 10 | Evaluation + MLflow | Done | 200-case eval set (+20 custom DEV), Ragas + MLflow, 5 DEV sweeps, frozen TEST report, `/api/admin/metrics` |
-| 11 | Frontend + Deploy | Pending | Employee Assistant, Admin Panel, AI Evaluation Dashboard, Docker Compose & CI |
+| 11 | Frontend + Deploy | Done | Employee Assistant, Admin Panel, AI Evaluation Dashboard, Docker Compose & CI |
 | 12 | Docs + Demo | Pending | Architecture docs, README, interview walkthrough & demo prep |
 
 ---
@@ -76,5 +76,12 @@
   - Ran DEV experiments (`a–e`) producing CSVs, charts, MLflow runs, and `experiments/evaluation/selected_config.json`; then ran `experiments/evaluation/run_final_test_eval.py` once on all `140` frozen TEST cases and wrote `docs/evaluation_report.md` from actual observed results (`5/6` SLO targets passed; honest root-cause analysis on `0.3958` Ragas faithfulness due to `41.75%` false abstentions).
   - Verified `59 passed, 1 skipped` (optional live Groq manual test) in `pytest -v`, including all 6 tests in `backend/tests/test_evaluation.py`.
 
+- **Phase 11 — Frontend + Deploy:**
+  - Added backend UI support endpoints (`POST /api/feedback` with PII redaction and audit log, `GET /api/conversations` owner-scoped list, `GET /api/admin/experiments` serving saved Phase 6/8/10 experiment artifacts without recomputing) and live counters on `GET /api/admin/metrics`, preserving all server-side RBAC checks (`tests/test_phase11_api.py`).
+  - Built the React + Vite frontend (`frontend/src/`) using `react-router-dom`, JWT storage (`memory` + `sessionStorage`) with auto-logout on `401`, and 5 role-aware views: Login (dev-only demo hints), Employee Assistant (chat, history, expandable citations, abstention state, thumbs feedback, ticket creation/status cards, pending-approval banner), Tickets (list/detail + agent/admin status updates), Admin Panel (document upload/list, tickets overview, approvals approve/reject, paginated/filterable audit viewer), and AI Evaluation Dashboard (`admin` only, target pass/fail, category bars, saved experiment tables, live counters, and honest synthetic/12-sample/cache-replayed labels).
+  - Added Vitest + React Testing Library tests (`frontend/src/__tests__/app.test.jsx`: 4 passing tests) and verified `vite build`.
+  - Updated `backend/Dockerfile` (CPU `torch` layer + `entrypoint.sh` applying `alembic upgrade head` and dev-only seeding), `frontend/Dockerfile` + `frontend/nginx.conf` (multi-stage Nginx SPA + `/api/` reverse proxy), `docker-compose.yml` (healthchecks, named `postgres_data` & `hf_cache` volumes, relative paths, optional `mlflow` profile), `.github/workflows/ci.yml` (`backend`, `frontend`, `docker` jobs + CI badge in `README.md`), and `docs/deployment.md`.
+  - Verified `docker compose up -d --build --wait` healthy and smoke-tested SPA + `/api/health`, `/api/auth/login`, `/api/auth/me`, `/api/admin/metrics`, and `/api/admin/experiments` through Nginx (`http://localhost:5173`), plus full backend `pytest -v` (`60 passed, 1 skipped`).
+
 ## Next Step
-- **Phase 11 — Frontend + Deploy:** Build the 3 React + Vite UIs (Employee Assistant, Admin Panel, AI Evaluation Dashboard) wired to the FastAPI backend, plus production Docker Compose and GitHub Actions CI.
+- **Phase 12 — Docs + Demo:** Architecture documentation, README polish, interview walkthrough, and demo preparation.

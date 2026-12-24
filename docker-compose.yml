@@ -33,21 +33,93 @@ services:
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://localhost:3000}
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-support_user}:${POSTGRES_PASSWORD:-support_pass}@postgres:5432/${POSTGRES_DB:-enterprise_support}
+      LLM_PROVIDER: ${LLM_PROVIDER:-groq}
+      LLM_MODEL: ${LLM_MODEL:-openai/gpt-oss-20b}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-30.0}
+      LLM_MAX_RETRIES: ${LLM_MAX_RETRIES:-2}
+      LLM_TEMPERATURE: ${LLM_TEMPERATURE:-0.1}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-sentence-transformers/all-MiniLM-L6-v2}
+      EMBEDDING_DIMENSION: ${EMBEDDING_DIMENSION:-384}
+      RETRIEVAL_MODE: ${RETRIEVAL_MODE:-hybrid_rerank}
+      FTS_QUERY_MODE: ${FTS_QUERY_MODE:-plain}
+      RAG_PROMPT_VARIANT: ${RAG_PROMPT_VARIANT:-v1_grounded}
+      RRF_K: ${RRF_K:-60}
+      HYBRID_CANDIDATE_K: ${HYBRID_CANDIDATE_K:-20}
+      RERANKER_MODEL: ${RERANKER_MODEL:-cross-encoder/ms-marco-MiniLM-L-6-v2}
+      RERANK_TOP_N: ${RERANK_TOP_N:-20}
+      RERANK_MIN_SCORE: ${RERANK_MIN_SCORE:--4.0}
+      RAG_TOP_K: ${RAG_TOP_K:-5}
+      RAG_MIN_SCORE: ${RAG_MIN_SCORE:-0.25}
+      KEYWORD_MIN_SCORE: ${KEYWORD_MIN_SCORE:-0.001}
+      RAG_HISTORY_TURNS: ${RAG_HISTORY_TURNS:-4}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-replace-with-a-strong-random-secret}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      JWT_EXPIRE_MINUTES: ${JWT_EXPIRE_MINUTES:-60}
+      RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
+      LOGIN_RATE_LIMIT_MAX_ATTEMPTS: ${LOGIN_RATE_LIMIT_MAX_ATTEMPTS:-5}
+      LOGIN_RATE_LIMIT_WINDOW_SECONDS: ${LOGIN_RATE_LIMIT_WINDOW_SECONDS:-300}
+      CHAT_RATE_LIMIT_MAX_REQUESTS: ${CHAT_RATE_LIMIT_MAX_REQUESTS:-30}
+      CHAT_RATE_LIMIT_WINDOW_SECONDS: ${CHAT_RATE_LIMIT_WINDOW_SECONDS:-60}
+      MAX_UPLOAD_SIZE_MB: ${MAX_UPLOAD_SIZE_MB:-10}
+      CLASSIFIER_BACKEND: ${CLASSIFIER_BACKEND:-ml}
+      CLASSIFIER_CONFIDENCE_THRESHOLD: ${CLASSIFIER_CONFIDENCE_THRESHOLD:-0.55}
+      CLASSIFIER_TRIAGE_TEAM: ${CLASSIFIER_TRIAGE_TEAM:-service_desk_triage}
+      CLASSIFIER_ARTIFACTS_DIR: ${CLASSIFIER_ARTIFACTS_DIR:-ml_artifacts/ticket_classifier/v1}
+      MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI:-file:///app/mlflow/mlruns}
+    volumes:
+      - ./data:/app/data:ro
+      - ./experiments:/app/experiments:ro
+      - ./backend/ml_artifacts:/app/ml_artifacts:ro
+      - ./mlflow:/app/mlflow
+      - hf_cache:/root/.cache/huggingface
     ports:
       - "8000:8000"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')\""]
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+      retries: 5
 
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ""
     container_name: esip_frontend
     restart: unless-stopped
     depends_on:
-      - backend
-    environment:
-      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000}
+      backend:
+        condition: service_healthy
     ports:
-      - "5173:5173"
+      - "5173:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.19.0
+    container_name: esip_mlflow
+    profiles: ["mlflow"]
+    restart: unless-stopped
+    volumes:
+      - ./mlflow:/mlflow:ro
+    command:
+      - mlflow
+      - ui
+      - --host
+      - 0.0.0.0
+      - --port
+      - "5000"
+      - --backend-store-uri
+      - file:///mlflow/mlruns
+    ports:
+      - "5000:5000"
 
 volumes:
   postgres_data:
+  hf_cache:

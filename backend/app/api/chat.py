@@ -4,9 +4,9 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.agents.runner import PendingApprovalConflictError, run_support_graph_chat
@@ -59,7 +59,18 @@ class MessageOut(BaseModel):
     content: str
     citations: list[dict[str, Any]]
     confidence: float | None
+    metadata_: dict[str, Any] = Field(default_factory=dict)
     created_at: datetime
+
+
+class ConversationSummaryOut(BaseModel):
+    """Summary entry for listing the current user's conversations."""
+
+    id: uuid.UUID
+    title: str | None
+    created_at: datetime
+    updated_at: datetime
+    message_count: int
 
 
 class ConversationDetailResponse(BaseModel):
@@ -173,6 +184,40 @@ def chat(
         )
 
     return ChatResponse(**result.model_dump())
+
+
+@router.get("/conversations", response_model=list[ConversationSummaryOut])
+def list_conversations(
+    limit: int = Query(30, ge=1, le=100),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> list[ConversationSummaryOut]:
+    """List the authenticated user's conversations ordered by latest activity."""
+    rows = db.execute(
+        select(
+            Conversation.id,
+            Conversation.title,
+            Conversation.created_at,
+            Conversation.updated_at,
+            func.count(Message.id).label("message_count"),
+        )
+        .outerjoin(Message, Message.conversation_id == Conversation.id)
+        .where(Conversation.user_id == current_user.id)
+        .group_by(Conversation.id)
+        .order_by(Conversation.updated_at.desc())
+        .limit(limit)
+    ).all()
+
+    return [
+        ConversationSummaryOut(
+            id=row.id,
+            title=row.title,
+            created_at=row.created_at,
+            updated_at=row.updated_at,
+            message_count=int(row.message_count),
+        )
+        for row in rows
+    ]
 
 
 @router.get("/conversations/{conversation_id}", response_model=ConversationDetailResponse)

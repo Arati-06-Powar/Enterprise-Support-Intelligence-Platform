@@ -1,5 +1,7 @@
 # Enterprise Support Intelligence Platform
 
+![CI](https://github.com/<owner>/<repo>/actions/workflows/ci.yml/badge.svg)
+
 An agentic RAG platform for enterprise IT support, ticket automation, and knowledge management.
 
 ## Tech Stack
