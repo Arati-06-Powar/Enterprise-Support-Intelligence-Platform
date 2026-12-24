@@ -46,7 +46,7 @@
 | 9 | Security + Approvals | Done | Audit logs, rate limiting, PII redaction, injection guards, upload/header/config hardening, security report |
 | 10 | Evaluation + MLflow | Done | 200-case eval set (+20 custom DEV), Ragas + MLflow, 5 DEV sweeps, frozen TEST report, `/api/admin/metrics` |
 | 11 | Frontend + Deploy | Done | Employee Assistant, Admin Panel, AI Evaluation Dashboard, Docker Compose & CI |
-| 12 | Docs + Demo | Pending | Architecture docs, README, interview walkthrough & demo prep |
+| 12 | Docs + Demo | Done | Architecture/DB/API docs, 10-chapter report, README, demo script, resume bullets, LICENSE, reset utility |
 
 ---
 
@@ -83,5 +83,10 @@
   - Updated `backend/Dockerfile` (CPU `torch` layer + `entrypoint.sh` applying `alembic upgrade head` and dev-only seeding), `frontend/Dockerfile` + `frontend/nginx.conf` (multi-stage Nginx SPA + `/api/` reverse proxy), `docker-compose.yml` (healthchecks, named `postgres_data` & `hf_cache` volumes, relative paths, optional `mlflow` profile), `.github/workflows/ci.yml` (`backend`, `frontend`, `docker` jobs + CI badge in `README.md`), and `docs/deployment.md`.
   - Verified `docker compose up -d --build --wait` healthy and smoke-tested SPA + `/api/health`, `/api/auth/login`, `/api/auth/me`, `/api/admin/metrics`, and `/api/admin/experiments` through Nginx (`http://localhost:5173`), plus full backend `pytest -v` (`60 passed, 1 skipped`).
 
+- **Phase 12 — Docs + Demo:**
+  - Updated `README.md` (CI badge for `Arati-06-Powar/Enterprise-Support-Intelligence-Platform`, Mermaid architecture, honest frozen TEST results + synthetic/12-sample/cache-replayed/42% false-abstain caveats, screenshot placeholders, PowerShell/CMD/Linux Quick Start with `seed` & `reset_demo`).
+  - Wrote `docs/architecture.md`, `docs/database_design.md`, `docs/api_documentation.md`, `docs/demo_script.md` (4–5 min & 2 min scripts + 15 interview Q&As), `docs/resume_bullets.md` (3 tiers + LinkedIn/GitHub copy), and all 10 final-year report chapters in `docs/report/` (citations marked `[VERIFY]`).
+  - Added MIT `LICENSE` (`2026 Arati Rajendra Powar`), cleaned redundant `.gitkeep` placeholders, verified `.gitignore`/`.env.example`, and added `backend/app/database/reset_demo.py` (dev-guarded demo reset + sample document re-ingestion).
+
 ## Next Step
-- **Phase 12 — Docs + Demo:** Architecture documentation, README polish, interview walkthrough, and demo preparation.
+- **All 12 planned phases are complete.** Capture UI screenshots (`docs/screenshots/*.png`), record your demo walkthrough, verify `[VERIFY]` references in `docs/report/10_conclusion_and_references.md`, and push to GitHub.

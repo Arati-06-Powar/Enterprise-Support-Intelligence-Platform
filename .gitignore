@@ -46,3 +46,4 @@ Thumbs.db
 .idea/
 *.log
 data/evaluation_dataset/.eval_cache/
+data/evaluation_dataset/.eval_cache/
